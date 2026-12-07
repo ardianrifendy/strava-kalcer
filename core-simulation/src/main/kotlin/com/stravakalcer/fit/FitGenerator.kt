@@ -198,13 +198,8 @@ object FitGenerator {
                 enhancedMaxSpeed = ((lapPts.maxOfOrNull { it.speedKmh } ?: 0.0) / 3.6).toFloat()
                 messageIndex = lapIdx
 
-                val lapElevations = lapPts.map { it.elevation }
-                var ascent = 0.0
-                var descent = 0.0
-                for (k in 1 until lapElevations.size) {
-                    val diff = lapElevations[k] - lapElevations[k - 1]
-                    if (diff > 0) ascent += diff else descent += -diff
-                }
+                val lapElevations = lapPts.map { it.elevation }.toDoubleArray()
+                val (ascent, descent) = com.stravakalcer.gpx.GeoMath.calculateElevationGainLoss(lapElevations, 1.0)
                 totalAscent = ascent.toInt()
                 totalDescent = descent.toInt()
 

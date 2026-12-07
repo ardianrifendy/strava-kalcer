@@ -52,14 +52,8 @@ object ElevationClassifier {
         val minEle = presentElevations.minOrNull() ?: 0.0
         val maxEle = presentElevations.maxOrNull() ?: 0.0
 
-        // Calculate gain/loss with 1.0m threshold to prevent sensor jitter
-        var gain = 0.0
-        var loss = 0.0
-        for (i in 1 until presentElevations.size) {
-            val diff = presentElevations[i] - presentElevations[i - 1]
-            if (diff > 0.5) gain += diff
-            else if (diff < -0.5) loss += abs(diff)
-        }
+        // Calculate gain/loss with 1.0m hysteresis to prevent sensor jitter while preserving gradual climbs
+        val (gain, loss) = GeoMath.calculateElevationGainLoss(presentElevations.toDoubleArray(), 1.0)
 
         val source = when {
             missingCount == 0 -> ElevationSource.ORIGINAL

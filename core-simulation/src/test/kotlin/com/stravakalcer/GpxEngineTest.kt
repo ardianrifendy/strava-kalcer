@@ -135,4 +135,28 @@ class GpxEngineTest {
         assertNotNull(parsed.points[1].timestampEpochMillis)
         assertEquals(15000L, parsed.points[1].timestampEpochMillis!! - parsed.points[0].timestampEpochMillis!!)
     }
+
+    @Test
+    fun testGradualClimbAndRollingUpDownElevationGainPreserved() {
+        val rawPts = mutableListOf<com.stravakalcer.model.RawGpxPoint>()
+        var lat = -7.2500
+        // 10 cycles of (+100m climb, -100m descent) with 0.25m per step (below old 0.4m threshold)
+        for (cycle in 0 until 10) {
+            for (step in 0 until 400) {
+                lat += 0.0001
+                rawPts.add(com.stravakalcer.model.RawGpxPoint(lat, 112.7500, step * 0.25, null, 0))
+            }
+            for (step in 0 until 400) {
+                lat += 0.0001
+                rawPts.add(com.stravakalcer.model.RawGpxPoint(lat, 112.7500, 100.0 - step * 0.25, null, 0))
+            }
+        }
+        lat += 0.0001
+        rawPts.add(com.stravakalcer.model.RawGpxPoint(lat, 112.7500, 0.0, null, 0))
+
+        val parsed = com.stravakalcer.model.ParsedGpxData("Rolling 1000m", rawPts, 1)
+        val track = RouteProcessor.process(parsed)
+        assertEquals(1000.0, track.elevationGainMeters, 10.0)
+        assertEquals(1000.0, track.elevationLossMeters, 10.0)
+    }
 }

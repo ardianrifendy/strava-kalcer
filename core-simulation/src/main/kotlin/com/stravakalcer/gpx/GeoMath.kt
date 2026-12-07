@@ -90,23 +90,109 @@ object GeoMath {
     }
 
     /**
-     * Smooths elevations using a moving average window.
+     * Smooths elevations using a peak-preserving weighted kernel when the track is sufficiently dense.
      */
-    fun smoothElevations(elevations: DoubleArray, windowRadius: Int = 2): DoubleArray {
+    fun smoothElevations(elevations: DoubleArray, windowRadius: Int = 1): DoubleArray {
         val n = elevations.size
-        if (n <= 2) return elevations.clone()
+        if (n < 15) return elevations.clone()
         val result = DoubleArray(n)
-        for (i in 0 until n) {
+        result[0] = elevations[0]
+        result[n - 1] = elevations[n - 1]
+        if (windowRadius <= 1) {
+            for (i in 1 until (n - 1)) {
+                result[i] = 0.25 * elevations[i - 1] + 0.5 * elevations[i] + 0.25 * elevations[i + 1]
+            }
+            return result
+        }
+        for (i in 1 until (n - 1)) {
             val start = max(0, i - windowRadius)
             val end = min(n - 1, i + windowRadius)
             var sum = 0.0
-            var count = 0
+            var wSum = 0.0
             for (j in start..end) {
-                sum += elevations[j]
-                count++
+                val w = 1.0 / (1.0 + abs(i - j))
+                sum += elevations[j] * w
+                wSum += w
             }
-            result[i] = if (count > 0) sum / count else elevations[i]
+            result[i] = if (wSum > 0.0) sum / wSum else elevations[i]
         }
         return result
+    }
+
+    /**
+     * Computes cumulative elevation gain and loss using peak/valley hysteresis
+     * so gradual climbs across dense points are preserved while micro-jitter
+     * smaller than thresholdMeters is filtered out.
+     */
+    fun calculateElevationGainLoss(
+        elevations: DoubleArray,
+        thresholdMeters: Double = 1.0,
+        segmentIndices: IntArray? = null
+    ): Pair<Double, Double> {
+        val n = elevations.size
+        if (n < 2) return 0.0 to 0.0
+
+        var gain = 0.0
+        var loss = 0.0
+        var minE = elevations[0]
+        var maxE = elevations[0]
+        var trend = 0 // 0 = undetermined, 1 = ascending, -1 = descending
+        var valley = elevations[0]
+        var peak = elevations[0]
+
+        fun flushSegment() {
+            if (trend == 1) gain += peak - valley
+            else if (trend == -1) loss += peak - valley
+        }
+
+        for (i in 1 until n) {
+            val e = elevations[i]
+            if (segmentIndices != null && segmentIndices[i] != segmentIndices[i - 1]) {
+                flushSegment()
+                trend = 0
+                minE = e
+                maxE = e
+                valley = e
+                peak = e
+                continue
+            }
+
+            when (trend) {
+                0 -> {
+                    if (e < minE) minE = e
+                    if (e > maxE) maxE = e
+                    if (e - minE >= thresholdMeters) {
+                        trend = 1
+                        valley = minE
+                        peak = e
+                    } else if (maxE - e >= thresholdMeters) {
+                        trend = -1
+                        peak = maxE
+                        valley = e
+                    }
+                }
+                1 -> {
+                    if (e > peak) {
+                        peak = e
+                    } else if (peak - e >= thresholdMeters) {
+                        gain += peak - valley
+                        trend = -1
+                        valley = e
+                    }
+                }
+                else -> {
+                    if (e < valley) {
+                        valley = e
+                    } else if (e - valley >= thresholdMeters) {
+                        loss += peak - valley
+                        trend = 1
+                        peak = e
+                    }
+                }
+            }
+        }
+
+        flushSegment()
+        return gain to loss
     }
 }

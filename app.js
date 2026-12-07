@@ -513,21 +513,100 @@ const GeoMath = {
     return out;
   },
 
-  smoothElevations(rawElevations, windowRadius = 2) {
+  smoothElevations(rawElevations, windowRadius = 1) {
     const n = rawElevations.length;
+    if (n < 15) return Float64Array.from(rawElevations);
     const out = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
+    out[0] = rawElevations[0];
+    out[n - 1] = rawElevations[n - 1];
+    if (windowRadius <= 1) {
+      for (let i = 1; i < n - 1; i++) {
+        out[i] = 0.25 * rawElevations[i - 1] + 0.5 * rawElevations[i] + 0.25 * rawElevations[i + 1];
+      }
+      return out;
+    }
+    for (let i = 1; i < n - 1; i++) {
       let sum = 0.0;
-      let count = 0;
+      let wSum = 0.0;
       const start = Math.max(0, i - windowRadius);
       const end = Math.min(n - 1, i + windowRadius);
       for (let j = start; j <= end; j++) {
-        sum += rawElevations[j];
-        count++;
+        const w = 1.0 / (1.0 + Math.abs(i - j));
+        sum += rawElevations[j] * w;
+        wSum += w;
       }
-      out[i] = count > 0 ? sum / count : rawElevations[i];
+      out[i] = wSum > 0 ? sum / wSum : rawElevations[i];
     }
     return out;
+  },
+
+  /**
+   * Computes cumulative elevation gain and loss using peak/valley hysteresis
+   * so gradual climbs across dense points are preserved while micro-jitter
+   * smaller than thresholdMeters is filtered out.
+   */
+  calculateElevationGainLoss(elevations, thresholdMeters = 1.0, segmentIndices = null) {
+    const n = elevations ? elevations.length : 0;
+    if (n < 2) return { gain: 0.0, loss: 0.0 };
+
+    let gain = 0.0;
+    let loss = 0.0;
+    let minE = elevations[0];
+    let maxE = elevations[0];
+    let trend = 0; // 0 = undetermined, 1 = ascending, -1 = descending
+    let valley = elevations[0];
+    let peak = elevations[0];
+
+    const flushSegment = () => {
+      if (trend === 1) gain += peak - valley;
+      else if (trend === -1) loss += peak - valley;
+    };
+
+    for (let i = 1; i < n; i++) {
+      const e = elevations[i];
+      if (segmentIndices && segmentIndices[i] !== segmentIndices[i - 1]) {
+        flushSegment();
+        trend = 0;
+        minE = e;
+        maxE = e;
+        valley = e;
+        peak = e;
+        continue;
+      }
+
+      if (trend === 0) {
+        if (e < minE) minE = e;
+        if (e > maxE) maxE = e;
+        if (e - minE >= thresholdMeters) {
+          trend = 1;
+          valley = minE;
+          peak = e;
+        } else if (maxE - e >= thresholdMeters) {
+          trend = -1;
+          peak = maxE;
+          valley = e;
+        }
+      } else if (trend === 1) {
+        if (e > peak) {
+          peak = e;
+        } else if (peak - e >= thresholdMeters) {
+          gain += peak - valley;
+          trend = -1;
+          valley = e;
+        }
+      } else {
+        if (e < valley) {
+          valley = e;
+        } else if (e - valley >= thresholdMeters) {
+          loss += peak - valley;
+          trend = 1;
+          peak = e;
+        }
+      }
+    }
+
+    flushSegment();
+    return { gain, loss };
   }
 };
 
@@ -701,12 +780,14 @@ const RouteProcessor = {
       resolvedElevations[i] = p.elevation !== null && p.elevation !== undefined ? p.elevation : 0.0;
     }
 
-    // Interpolate missing elevation gaps if partially reconstructed
+    // Interpolate missing elevation gaps (and clamp leading/trailing nulls) if partially reconstructed
     if (elevationQuality.source === "PARTIALLY_RECONSTRUCTED") {
       let lastValid = -1;
       for (let i = 0; i < n; i++) {
-        if (densified[i].elevation !== null) {
-          if (lastValid !== -1 && i - lastValid > 1) {
+        if (densified[i].elevation !== null && densified[i].elevation !== undefined) {
+          if (lastValid === -1) {
+            for (let k = 0; k < i; k++) resolvedElevations[k] = resolvedElevations[i];
+          } else if (i - lastValid > 1) {
             const startE = resolvedElevations[lastValid];
             const endE = resolvedElevations[i];
             const step = (endE - startE) / (i - lastValid);
@@ -717,11 +798,14 @@ const RouteProcessor = {
           lastValid = i;
         }
       }
+      if (lastValid !== -1 && lastValid < n - 1) {
+        for (let k = lastValid + 1; k < n; k++) resolvedElevations[k] = resolvedElevations[lastValid];
+      }
     }
 
     const smoothedElevations =
       elevationQuality.isReliableForSimulation && !alreadySmoothed
-        ? GeoMath.smoothElevations(resolvedElevations, 2)
+        ? GeoMath.smoothElevations(resolvedElevations, 1)
         : resolvedElevations;
 
     const segmentDistances = new Float64Array(n);
@@ -750,8 +834,6 @@ const RouteProcessor = {
 
     const smoothedGradients = GeoMath.smoothGradients(rawGradients, 3);
 
-    let gain = 0.0;
-    let loss = 0.0;
     let minEle = Infinity;
     let maxEle = -Infinity;
     let maxAbsGrade = 0.0;
@@ -763,12 +845,12 @@ const RouteProcessor = {
       if (Math.abs(smoothedGradients[i]) > maxAbsGrade) {
         maxAbsGrade = Math.abs(smoothedGradients[i]);
       }
-      if (i > 0) {
-        const diff = smoothedElevations[i] - smoothedElevations[i - 1];
-        if (diff > 0.35) gain += diff;
-        else if (diff < -0.35) loss += Math.abs(diff);
-      }
     }
+
+    const segmentIndices = densified.map((p) => p.segmentIndex);
+    const { gain, loss } = elevationQuality.isReliableForSimulation
+      ? GeoMath.calculateElevationGainLoss(smoothedElevations, 1.0, segmentIndices)
+      : { gain: 0.0, loss: 0.0 };
 
     const points = [];
     for (let i = 0; i < n; i++) {
@@ -1740,8 +1822,8 @@ const FitBinaryCodec = {
       writeU16(Math.round((lap.maxSpeedKmh / 3.6) * 1000));
       writeU16(lap.avgPower);
       writeU16(lap.maxPower);
-      writeU16(Math.round(lap.ascentMeters));
-      writeU16(Math.round(lap.descentMeters));
+      writeU16(Math.max(0, Math.min(65534, Math.round(lap.ascentMeters))));
+      writeU16(Math.max(0, Math.min(65534, Math.round(lap.descentMeters))));
       writeU8(lap.avgHr || 0xFF);
       writeU8(lap.avgCadenceFit || 0xFF);
     });
@@ -1788,8 +1870,8 @@ const FitBinaryCodec = {
     writeU16(result.averagePower || 0xFFFF);
     writeU16(result.maxPower || 0xFFFF);
     writeU16(result.normalizedPower || 0xFFFF);
-    writeU16(Math.round(result.elevationGainMeters));
-    writeU16(Math.round(result.elevationLossMeters));
+    writeU16(Math.max(0, Math.min(65534, Math.round(result.elevationGainMeters))));
+    writeU16(Math.max(0, Math.min(65534, Math.round(result.elevationLossMeters))));
     writeU16(laps.length);
     writeU8(fitSport);
     writeU8(fitSubSport);
@@ -1935,12 +2017,10 @@ function buildZeroGapAutoLaps(pts, isCycling) {
       const avgSpeedKmh = (dist / movingSec) * 3.6;
       const maxSpeedKmh = Math.max(...currentLapPts.map((x) => x.speedKmh));
 
-      let ascent = 0.0, descent = 0.0;
-      for (let k = 1; k < currentLapPts.length; k++) {
-        const diff = currentLapPts[k].elevation - currentLapPts[k - 1].elevation;
-        if (diff > 0) ascent += diff;
-        else descent += Math.abs(diff);
-      }
+      const { gain: ascent, loss: descent } = GeoMath.calculateElevationGainLoss(
+        currentLapPts.map((x) => x.elevation),
+        1.0
+      );
 
       const hrs = currentLapPts.map((x) => x.heartRate).filter((v) => v !== null);
       const avgHr = hrs.length > 0 ? Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length) : null;

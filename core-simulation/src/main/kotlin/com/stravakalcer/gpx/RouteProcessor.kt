@@ -76,12 +76,16 @@ object RouteProcessor {
             resolvedElevations[i] = p.elevation ?: 0.0
         }
 
-        // Linear interpolation for missing gaps if quality is partially reconstructed
+        // Linear interpolation for missing gaps (plus leading/trailing clamp) if quality is partially reconstructed
         if (elevationQuality.source == ElevationSource.PARTIALLY_RECONSTRUCTED) {
             var lastValidIdx = -1
             for (i in 0 until n) {
                 if (deduplicated[i].elevation != null) {
-                    if (lastValidIdx != -1 && i - lastValidIdx > 1) {
+                    if (lastValidIdx == -1) {
+                        for (k in 0 until i) {
+                            resolvedElevations[k] = resolvedElevations[i]
+                        }
+                    } else if (i - lastValidIdx > 1) {
                         val startEle = resolvedElevations[lastValidIdx]
                         val endEle = resolvedElevations[i]
                         val step = (endEle - startEle) / (i - lastValidIdx)
@@ -90,6 +94,11 @@ object RouteProcessor {
                         }
                     }
                     lastValidIdx = i
+                }
+            }
+            if (lastValidIdx != -1 && lastValidIdx < n - 1) {
+                for (k in (lastValidIdx + 1) until n) {
+                    resolvedElevations[k] = resolvedElevations[lastValidIdx]
                 }
             }
         }
@@ -135,17 +144,16 @@ object RouteProcessor {
 
         // 6. Recalculate robust elevation gain / loss from smoothed elevations
         val smoothedElevations = if (elevationQuality.isReliableForSimulation && !alreadySmoothed) {
-            GeoMath.smoothElevations(resolvedElevations, windowRadius = 2)
+            GeoMath.smoothElevations(resolvedElevations, windowRadius = 1)
         } else {
             resolvedElevations
         }
 
-        var gain = 0.0
-        var loss = 0.0
-        for (i in 1 until n) {
-            val diff = smoothedElevations[i] - smoothedElevations[i - 1]
-            if (diff > 0.4) gain += diff
-            else if (diff < -0.4) loss += abs(diff)
+        val segmentIndices = IntArray(n) { deduplicated[it].segmentIndex }
+        val (gain, loss) = if (elevationQuality.isReliableForSimulation) {
+            GeoMath.calculateElevationGainLoss(smoothedElevations, 1.0, segmentIndices)
+        } else {
+            0.0 to 0.0
         }
 
         val hasOriginalTimestamps = deduplicated.any { it.timestampEpochMillis != null }
