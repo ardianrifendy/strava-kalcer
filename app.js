@@ -4748,7 +4748,7 @@ async function importGoogleMapsRoute() {
       const to = { lat: coordinates[index].latitude, lon: coordinates[index].longitude };
       const segment = await RouteBuilderEngine.routeBetweenPoints(from, to, false);
       if (!segment || segment.length < 2) {
-        throw new Error(`Jalur segmen ${index} tidak tersedia. Tambahkan titik perantara di Google Maps.`);
+        throw new Error(`Jalur mobil bebas tol segmen ${index} tidak tersedia. Coba lagi atau pindahkan titik perantara.`);
       }
       const segmentPoints = index === 1 ? segment : segment.slice(1);
       segmentPoints.forEach((point) => routePoints.push({
@@ -4926,7 +4926,7 @@ const RouteBuilderEngine = {
   polylineLayer: null,
   userGpsMarker: null,
   cursorMarker: null,
-  routingMode: "ROAD_OSRM",
+  routingMode: "DRIVE_NO_TOLL",
   isRoutingBusy: false,
   builtTrack: null,
   importedTrackReady: false,
@@ -5281,14 +5281,23 @@ const RouteBuilderEngine = {
       );
 
       const segPts = await this.routeBetweenPoints(prevWp, newWp);
+      if (!segPts || segPts.length < 2) {
+        this.waypoints.pop();
+        this.setStatus(
+          "A toll-free car route is unavailable. Try again or move this point.",
+          "Rute mobil bebas tol tidak tersedia. Coba lagi atau pindahkan titik ini."
+        );
+        this.refreshMarkersAndPolyline();
+        return;
+      }
       this.segmentsCoords.push(segPts);
       this.refreshMarkersAndPolyline();
       await this.rebuildAndPreviewTrack();
     } catch (err) {
       console.warn("Error adding waypoint:", err);
       this.setStatus(
-        "Could not route via network, falling back to direct line.",
-        "Gagal menyesuaikan jalan via server, menggunakan garis langsung."
+        "Could not find a toll-free car route. Try again or move this point.",
+        "Rute mobil bebas tol tidak tersedia. Coba lagi atau pindahkan titik ini."
       );
     } finally {
       this.isRoutingBusy = false;
@@ -5605,27 +5614,27 @@ function decodeValhallaPolyline6(str) {
   return coordinates;
 }
 
-/* Upgrade RouteBuilderEngine to Drive Non-Toll Default + Live Re-routing */
+/* Keep route creation and Google Maps imports on car routing with toll avoidance. */
 RouteBuilderEngine.routingMode = "DRIVE_NO_TOLL";
 
 RouteBuilderEngine.routeBetweenPoints = async function (p1, p2, allowDirectFallback = true) {
   if (this.routingMode === "DRIVE_NO_TOLL") {
-    // 1. Primary: OpenStreetMap Valhalla Drive Non-Toll (motor_scooter costing strictly forbids motorways & toll roads while using normal driving roads)
+    // Valhalla auto uses car access rules and hard-excludes toll roads when possible.
+    let timeoutId;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3200);
+      timeoutId = setTimeout(() => controller.abort(), 5000);
       const body = {
         locations: [
           { lat: p1.lat, lon: p1.lon },
           { lat: p2.lat, lon: p2.lon }
         ],
-        costing: "motor_scooter",
+        costing: "auto",
         costing_options: {
-          motor_scooter: {
+          auto: {
             use_tolls: 0.0,
-            use_highways: 0.0,
-            use_primary: 1.0,
-            use_hills: 0.5
+            use_highways: 0.5,
+            exclude_tolls: true
           }
         },
         units: "kilometers"
@@ -5636,7 +5645,6 @@ RouteBuilderEngine.routeBetweenPoints = async function (p1, p2, allowDirectFallb
         body: JSON.stringify(body),
         signal: controller.signal
       });
-      clearTimeout(timeoutId);
       if (resp.ok) {
         const data = await resp.json();
         if (data.trip && data.trip.legs && data.trip.legs[0] && data.trip.legs[0].shape) {
@@ -5645,18 +5653,22 @@ RouteBuilderEngine.routeBetweenPoints = async function (p1, p2, allowDirectFallb
         }
       }
     } catch (_) {
-      // Fall through to secondary non-toll router
+      // Do not silently switch to a route that can include toll roads.
+    } finally {
+      clearTimeout(timeoutId);
     }
+
+    return null;
   }
 
-  if (this.routingMode === "DRIVE_NO_TOLL" || this.routingMode === "BIKE_ROAD") {
-    // 2. Secondary Non-Toll Router: OpenStreetMap.de Routed-Bike (100% toll-free road & street network)
+  if (this.routingMode === "BIKE_ROAD") {
+    const routerProfile = "routed-bike";
+    let timeoutId;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3200);
-      const url = `https://routing.openstreetmap.de/routed-bike/route/v1/driving/${p1.lon.toFixed(6)},${p1.lat.toFixed(6)};${p2.lon.toFixed(6)},${p2.lat.toFixed(6)}?overview=full&geometries=geojson`;
+      timeoutId = setTimeout(() => controller.abort(), 5000);
+      const url = `https://routing.openstreetmap.de/${routerProfile}/route/v1/driving/${p1.lon.toFixed(6)},${p1.lat.toFixed(6)};${p2.lon.toFixed(6)},${p2.lat.toFixed(6)}?overview=full&geometries=geojson`;
       const resp = await fetch(url, { signal: controller.signal });
-      clearTimeout(timeoutId);
       if (resp.ok) {
         const data = await resp.json();
         if (data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates) {
@@ -5668,7 +5680,9 @@ RouteBuilderEngine.routeBetweenPoints = async function (p1, p2, allowDirectFallb
         }
       }
     } catch (_) {
-      // Fall through
+      // Fall through to the local direct-line fallback when allowed.
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 
@@ -5696,18 +5710,27 @@ RouteBuilderEngine.rerouteAllWaypoints = async function () {
   if (mapBox) mapBox.classList.add("routing-busy");
   try {
     this.setStatus(
-      "Re-calculating non-toll road route & 3D elevation...",
-      "Menghitung ulang jalur jalan raya bebas tol & elevasi 3D..."
+      "Re-calculating car route without tolls...",
+      "Menghitung ulang rute mobil tanpa tol..."
     );
     this.segmentsCoords = [];
+    this.builtTrack = null;
+    const segments = [];
     for (let i = 1; i < this.waypoints.length; i++) {
       const seg = await this.routeBetweenPoints(this.waypoints[i - 1], this.waypoints[i]);
-      this.segmentsCoords.push(seg);
+      if (!seg || seg.length < 2) throw new Error("A toll-free car route is unavailable.");
+      segments.push(seg);
     }
+    this.segmentsCoords = segments;
     this.refreshMarkersAndPolyline();
     await this.rebuildAndPreviewTrack();
   } catch (err) {
     console.warn("Error rerouting waypoints:", err);
+    this.refreshMarkersAndPolyline();
+    this.setStatus(
+      "A toll-free car route is unavailable. Try again or adjust a waypoint.",
+      "Rute mobil bebas tol tidak tersedia. Coba lagi atau pindahkan titik perantara."
+    );
   } finally {
     this.isRoutingBusy = false;
     if (mapBox) mapBox.classList.remove("routing-busy");
