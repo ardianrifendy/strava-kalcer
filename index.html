@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Strava Kalcer — Rekonstruksi Rute &amp; Telemetri Garmin FIT</title>
+<title>Strava Kalcer</title>
   <meta name="description" content="Platform rekonstruksi rute jalan raya non-tol dan simulator telemetri resmi Garmin FIT Protocol 2.0 untuk Strava." />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=20261113d" />
+  <link rel="stylesheet" href="styles.css?v=20261226b" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
@@ -69,11 +69,9 @@
 
         <!-- Hero Card -->
         <div class="glass-card hero-card">
-          <div class="hero-eyebrow">STUDIO REKONSTRUKSI ELEVASI &amp; PERFORMA</div>
-          <h1 class="hero-title">Rute Nyata.<br>Performa Terverifikasi.</h1>
-          <p class="hero-subtitle">
-            Buat rute jalan raya otomatis bebas jalan tol, simulasikan data detak jantung dan daya kayuhan secara realistis, serta ekspor berkas biner resmi Garmin FIT Protocol 2.0 untuk Strava.
-          </p>
+          <div class="hero-eyebrow">RUTE &amp; AKTIVITAS</div>
+          <h1 class="hero-title">Rute Nyata.<br>Performa Terukur.</h1>
+          <p class="hero-subtitle">Atur rute dan aktivitas, lalu ekspor FIT atau GPX.</p>
         </div>
 
         <!-- 3 Feature Glass Cards -->
@@ -87,8 +85,8 @@
               </svg>
             </div>
             <div class="feature-texts">
-              <div class="feature-heading">Routing Jalan Raya Bebas Tol</div>
-              <div class="feature-body">Penyesuaian jalan aspal otomatis dengan profil elevasi 3D satelit akurat.</div>
+              <div class="feature-heading">Pilih atau buat rute</div>
+              <div class="feature-body">Unggah GPX, gambar rute, atau pilih rute contoh.</div>
             </div>
           </div>
 
@@ -103,8 +101,8 @@
               </svg>
             </div>
             <div class="feature-texts">
-              <div class="feature-heading">113 Identitas Perangkat GPS</div>
-              <div class="feature-body">Profil resmi Garmin Edge, Forerunner, COROS PACE, dan Apple Watch.</div>
+              <div class="feature-heading">Pilih perangkat GPS</div>
+              <div class="feature-body">Garmin, COROS, Apple, dan lainnya.</div>
             </div>
           </div>
 
@@ -118,15 +116,15 @@
               </svg>
             </div>
             <div class="feature-texts">
-              <div class="feature-heading">Standar Biner Garmin FIT 2.0</div>
-              <div class="feature-body">Lolos validasi CRC-16 dengan integrasi auto-lap dan telemetri per detik.</div>
+              <div class="feature-heading">Ekspor aktivitas</div>
+              <div class="feature-body">Ekspor FIT atau GPX.</div>
             </div>
           </div>
         </div>
 
         <!-- Start CTA Button -->
         <button type="button" class="glass-btn-primary full-width" id="startWizardBtn">
-          <span>Mulai Pembuatan Aktivitas</span>
+          <span>Mulai</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="5" y1="12" x2="19" y2="12"/>
             <polyline points="12 5 19 12 12 19"/>
@@ -145,12 +143,12 @@
         <div class="page-header-block">
           <div class="page-eyebrow">TAHAP 1 DARI 4</div>
           <h2 class="page-title">Penentuan Rute</h2>
-          <p class="page-subtitle">Tentukan rute perjalanan menggunakan berkas GPX, editor peta interaktif, atau rute populer.</p>
+          <p class="page-subtitle">Pilih rute, unggah GPX, atau gambar rute.</p>
         </div>
 
         <!-- Route Source Segmented Switcher (NO DROPDOWN!) -->
         <div class="glass-card" style="padding: 14px 16px;">
-          <div class="form-label" style="margin-bottom: 8px;">Metode Penentuan Rute</div>
+          <div class="form-label" style="margin-bottom: 8px;">Sumber rute</div>
           <div class="apple-segmented-control" id="routeSourceSegmented">
             <button type="button" class="segmented-item active" data-source="PRESET" id="segRoutePresetBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -169,7 +167,7 @@
 
           <!-- SUB-VIEW 1: Preset Rute Populer -->
           <div class="route-source-panel" id="panelSourcePreset" style="margin-top: 14px;">
-            <label class="form-label" for="popularRouteDropdown">Pilihan Lintasan Terverifikasi</label>
+            <label class="form-label" for="popularRouteDropdown">Rute</label>
             <div class="glass-select-wrap">
               <select class="glass-select" id="popularRouteDropdown">
                 <option value="DAGO">Dago Pakar Perbukitan (7.32 km • Elevasi +224m)</option>
@@ -182,7 +180,7 @@
               </div>
             </div>
             <button type="button" class="glass-btn-secondary" id="loadSelectedPresetBtn" style="margin-top: 12px; width: 100%;">
-              <span>Terapkan Lintasan Terpilih</span>
+              <span>Gunakan rute</span>
             </button>
           </div>
 
@@ -198,7 +196,7 @@
                 </svg>
               </div>
               <div class="dropzone-title">Pilih atau Seret Berkas .GPX</div>
-              <div class="dropzone-hint">Format data rute GPX 1.1 standar didukung penuh</div>
+              <div class="dropzone-hint">Format berkas: GPX</div>
               <button type="button" class="glass-btn-secondary" id="browseGpxBtn" style="margin-top: 8px;">
                 <span>Jelajahi Berkas</span>
               </button>
@@ -279,7 +277,7 @@
         <!-- Single Unified Active Track Telemetry & Interactive Elevation Curve Card -->
         <div class="glass-card telemetry-summary-card" id="activeRouteCard">
           <div class="card-title-row">
-            <span class="card-heading">Rangkuman Rute &amp; Kurva Elevasi</span>
+            <span class="card-heading">Ringkasan rute</span>
             <span class="status-pill pill-green" id="routeStatusBadge">TERSEDIA</span>
           </div>
           <div class="track-name-display" id="activeTrackName">Dago Pakar Scenic Climb &amp; Descent Loop</div>
@@ -303,12 +301,20 @@
             </div>
           </div>
 
+          <div class="route-preview-block" style="margin-top:16px;">
+            <div class="elevation-curve-header" style="margin-bottom:6px;">
+              <span class="form-label" style="margin:0;">Peta rute</span>
+              <span class="route-preview-hint" id="routePreviewHint">Rute aktif</span>
+            </div>
+            <div id="routeOverviewLeafletMap" role="img" aria-label="Pratinjau peta rute"></div>
+          </div>
+
           <!-- Interactive Elevation Profile Curve with Kilometer Scrubber -->
           <div class="elevation-curve-container" style="margin-top: 16px;">
             <div class="elevation-curve-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
               <span style="font-size: 12.5px; font-weight: 700; color: var(--text-primary); display: inline-flex; align-items: center; gap: 6px;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; color: var(--color-strava);"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                <span>Kurva Profil Elevasi 3D</span>
+                <span>Elevasi rute</span>
               </span>
               <span class="slider-value-badge" id="routeMapCursorLabel">0.00 km • 0 m (0.0%)</span>
             </div>
@@ -344,7 +350,7 @@
         <div class="page-header-block">
           <div class="page-eyebrow">TAHAP 2 DARI 4</div>
           <h2 class="page-title">Olahraga &amp; Target</h2>
-          <p class="page-subtitle">Sesuaikan target kecepatan langkah, simulasi jeda istirahat, dan sensor fisik.</p>
+          <p class="page-subtitle">Atur target dan sensor.</p>
         </div>
 
         <!-- Sport & Intensity Dropdown -->
@@ -355,7 +361,7 @@
               <div class="glass-select-wrap">
                 <select class="glass-select" id="sportSelectDropdown">
                   <option value="RUNNING">Lari (Running)</option>
-                  <option value="CYCLING">Bersepeda (Cycling)</option>
+                  <option value="CYCLING" selected>Bersepeda (Cycling)</option>
                 </select>
                 <div class="select-chevron">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
@@ -376,6 +382,32 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                 </div>
               </div>
+            </div>
+          </div>
+          <p class="field-help" id="profileImpactHelp">Profil mengatur variasi kecepatan. Target rata-rata terpisah.</p>
+        </div>
+
+        <!-- Activity Date & Time Input Card -->
+        <div class="glass-card">
+          <div class="card-title-row">
+            <div class="toggle-leading">
+              <div class="card-icon-bubble time-icon-bubble" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="16" rx="2"/>
+                  <path d="M16 3v4M8 3v4M3 10h18"/>
+                </svg>
+              </div>
+              <div class="card-heading">Tanggal &amp; waktu</div>
+            </div>
+          </div>
+          <div class="form-row-group">
+            <div class="form-col">
+              <label class="form-label" for="activityDateInput">Tanggal Mulai</label>
+              <input type="date" class="glass-input" id="activityDateInput" />
+            </div>
+            <div class="form-col">
+              <label class="form-label" for="activityTimeInput">Jam Mulai (WIB)</label>
+              <input type="time" class="glass-input" id="activityTimeInput" />
             </div>
           </div>
         </div>
@@ -404,7 +436,7 @@
               <div class="ruler-track" id="rulerTrack"></div>
             </div>
           </div>
-          <div class="ruler-scroll-hint">Geser meteran ke kiri atau kanan untuk menyesuaikan nilai</div>
+          <div class="ruler-scroll-hint">Geser untuk mengatur kecepatan.</div>
         </div>
 
         <!-- PELUANG KECEPATAN MAKSIMAL / PACE TERBAIK (MAX SPEED / BEST PACE) -->
@@ -412,69 +444,80 @@
           <!-- Cycling Max Speed Controls -->
           <div id="cyclingMaxSpeedBox" style="display: none;">
             <div class="toggle-row" style="margin-bottom: 8px;">
-              <div>
-                <div class="card-heading" style="font-size: 15px;">Kecepatan Maksimal (Max Speed Turunan)</div>
-                <div class="toggle-subtext">Atur batas lonjakan kecepatan puncak saat turunan atau sprint gowes.</div>
+              <div class="toggle-leading">
+                <div class="card-icon-bubble speed-icon-bubble" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.9 18.2a9 9 0 1 1 14.2 0"/>
+                    <path d="m12 13 4-4"/>
+                    <circle cx="12" cy="13" r="1"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="card-heading" style="font-size: 15px;">Kecepatan maksimal</div>
+                  <div class="toggle-subtext">Batas kecepatan puncak.</div>
+                </div>
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
-                <span class="slider-value-badge" id="desiredMaxSpeedLabel">54.0 km/h</span>
+                <span class="slider-value-badge" id="desiredMaxSpeedLabel" style="display: none;">54.0 km/h</span>
                 <label class="apple-toggle">
-                  <input type="checkbox" id="enableMaxSpeedCheck" checked />
+                  <input type="checkbox" id="enableMaxSpeedCheck" />
                   <span class="apple-toggle-slider"></span>
                 </label>
               </div>
             </div>
-            <input type="range" class="apple-range-slider" id="desiredMaxSpeedSlider" min="30.0" max="95.0" step="0.5" value="54.0" style="margin-top: 6px;" />
+            <input type="range" class="apple-range-slider" id="desiredMaxSpeedSlider" min="30.0" max="95.0" step="0.5" value="54.0" style="display: none; margin-top: 6px;" disabled />
           </div>
 
           <!-- Running Best Pace Controls -->
           <div id="runningBestPaceBox">
             <div class="toggle-row" style="margin-bottom: 8px;">
-              <div>
-                <div class="card-heading" style="font-size: 15px;">Pace Maksimal / Sprint Terbaik (Best Pace)</div>
-                <div class="toggle-subtext">Tentukan pace tercepat saat sprint atau turunan lari.</div>
+              <div class="toggle-leading">
+                <div class="card-icon-bubble pace-icon-bubble" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 16h4l2-7 4 10 2-6h4"/>
+                    <path d="M16 5h4v4"/>
+                    <path d="m20 5-5 5"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="card-heading" style="font-size: 15px;">Pace terbaik</div>
+                  <div class="toggle-subtext">Batas pace tercepat.</div>
+                </div>
               </div>
               <div style="display: flex; align-items: center; gap: 10px;">
-                <span class="slider-value-badge" id="desiredBestPaceLabel">04:15 /km</span>
+                <span class="slider-value-badge" id="desiredBestPaceLabel" style="display: none;">04:15 /km</span>
                 <label class="apple-toggle">
-                  <input type="checkbox" id="enableBestPaceCheck" checked />
+                  <input type="checkbox" id="enableBestPaceCheck" />
                   <span class="apple-toggle-slider"></span>
                 </label>
               </div>
             </div>
-            <input type="range" class="apple-range-slider" id="desiredBestPaceSlider" min="150" max="420" step="5" value="255" style="margin-top: 6px;" />
-          </div>
-        </div>
-
-        <!-- Activity Date & Time Input Card -->
-        <div class="glass-card">
-          <div class="card-heading" style="margin-bottom: 12px;">Waktu &amp; Tanggal Aktivitas</div>
-          <div class="form-row-group">
-            <div class="form-col">
-              <label class="form-label" for="activityDateInput">Tanggal Mulai</label>
-              <input type="date" class="glass-input" id="activityDateInput" />
-            </div>
-            <div class="form-col">
-              <label class="form-label" for="activityTimeInput">Jam Mulai (WIB)</label>
-              <input type="time" class="glass-input" id="activityTimeInput" />
-            </div>
+            <input type="range" class="apple-range-slider" id="desiredBestPaceSlider" min="150" max="420" step="5" value="255" style="display: none; margin-top: 6px;" disabled />
           </div>
         </div>
 
         <!-- MANUAL STOPS (JEDA OLAHRAGA) CARD -->
         <div class="glass-card">
           <div class="toggle-row">
-            <div>
-              <div class="card-heading">Jeda &amp; Istirahat Saat Olahraga</div>
-              <div class="toggle-subtext">Menghitung waktu istirahat (lampu merah, hidrasi) secara terpisah dari waktu bergerak.</div>
+            <div class="toggle-leading">
+              <div class="card-icon-bubble stop-icon-bubble" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M10 9v6M14 9v6"/>
+                </svg>
+              </div>
+              <div>
+                <div class="card-heading">Jeda aktivitas</div>
+                <div class="toggle-subtext">Waktu jeda terpisah dari waktu bergerak.</div>
+              </div>
             </div>
             <label class="apple-toggle">
-              <input type="checkbox" id="toggleManualStops" checked />
+              <input type="checkbox" id="toggleManualStops" />
               <span class="apple-toggle-slider"></span>
             </label>
           </div>
 
-          <div class="toggle-expandable-panel" id="panelManualStops">
+          <div class="toggle-expandable-panel" id="panelManualStops" style="display: none;">
             <div class="form-row-group" style="margin-top: 14px;">
               <div class="form-col">
                 <label class="form-label" for="stopsCountDropdown">Frekuensi Jeda</label>
@@ -496,12 +539,16 @@
                 <label class="form-label" for="stopDurationDropdown">Durasi per Jeda</label>
                 <div class="glass-select-wrap">
                   <select class="glass-select" id="stopDurationDropdown">
-                    <option value="30">30 Detik</option>
                     <option value="60">1 Menit</option>
-                    <option value="90" selected>1 Menit 30 Detik</option>
-                    <option value="120">2 Menit</option>
                     <option value="180">3 Menit</option>
-                    <option value="300">5 Menit</option>
+                    <option value="300" selected>5 Menit</option>
+                    <option value="600">10 Menit</option>
+                    <option value="900">15 Menit</option>
+                    <option value="1200">20 Menit</option>
+                    <option value="1800">30 Menit</option>
+                    <option value="2700">45 Menit</option>
+                    <option value="3600">1 Jam</option>
+                    <option value="5400">1 Jam 30 Menit</option>
                   </select>
                   <div class="select-chevron">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
@@ -510,8 +557,18 @@
               </div>
             </div>
 
+            <div class="stop-location-panel">
+              <div class="stop-location-heading">
+                <strong>Lokasi jeda di rute</strong>
+                <span>km dari titik awal</span>
+              </div>
+              <div id="stopLocationLeafletMap" class="stop-location-map" role="img" aria-label="Peta rute dengan lokasi jeda"></div>
+              <div id="stopLocationInputs" class="stop-location-inputs"></div>
+              <p class="field-help">Geser pin atau atur kilometer.</p>
+            </div>
+
             <div class="stops-impact-note" id="stopsImpactNote">
-              Total Jeda: <strong>3 Menit 00 Detik</strong> • Kecepatan, daya &amp; kadens menjadi 0 selama jeda.
+              Jeda tidak aktif.
             </div>
           </div>
         </div>
@@ -526,21 +583,22 @@
                 </svg>
               </div>
               <div>
-                <div class="card-heading">Sensor Detak Jantung (Heart Rate)</div>
-                <div class="toggle-subtext">Geser untuk mengatur target rata-rata dan batas maksimal fisiologis.</div>
+                <div class="card-heading">Detak jantung (HR)</div>
+                <div class="toggle-subtext">Target rata-rata, batas maksimum, dan HR istirahat.</div>
               </div>
             </div>
             <label class="apple-toggle">
-              <input type="checkbox" id="hrEnabledCheck" checked />
+              <input type="checkbox" id="hrEnabledCheck" />
               <span class="apple-toggle-slider"></span>
             </label>
           </div>
 
-          <div class="toggle-expandable-panel" id="panelHeartRate" style="margin-top: 18px;">
+          <div class="toggle-expandable-panel" id="panelHeartRate" style="display: none; margin-top: 18px;">
+            <p class="field-help hr-model-help">Avg HR adalah target; Max HR batas atas; Rest HR dasar pemulihan.</p>
             <!-- Target Average HR Slider -->
             <div class="apple-slider-group" style="margin-bottom: 20px;">
               <div class="slider-label-row">
-                <span class="form-label">Rata-Rata Detak Jantung (Target Avg HR)</span>
+                <span class="form-label">Rata-rata HR</span>
                 <span class="slider-value-badge" id="avgHrLabel">148 BPM</span>
               </div>
               <input type="range" class="apple-range-slider" id="avgHrSlider" min="95" max="190" step="1" value="148" />
@@ -549,7 +607,7 @@
             <!-- Max HR Slider -->
             <div class="apple-slider-group" style="margin-bottom: 20px;">
               <div class="slider-label-row">
-                <span class="form-label">Detak Jantung Maksimal (Max HR Puncak)</span>
+                <span class="form-label">Max HR</span>
                 <span class="slider-value-badge" id="maxHrLabel">188 BPM</span>
               </div>
               <input type="range" class="apple-range-slider" id="maxHrSlider" min="140" max="220" step="1" value="188" />
@@ -558,7 +616,7 @@
             <!-- Resting HR Slider -->
             <div class="apple-slider-group" style="margin-bottom: 6px;">
               <div class="slider-label-row">
-                <span class="form-label">Detak Jantung Istirahat (Resting HR)</span>
+                <span class="form-label">Rest HR</span>
                 <span class="slider-value-badge" id="restingHrLabel">65 BPM</span>
               </div>
               <input type="range" class="apple-range-slider" id="restingHrSlider" min="45" max="90" step="1" value="65" />
@@ -577,17 +635,17 @@
                 </svg>
               </div>
               <div>
-                <div class="card-heading" id="cadenceCardHeading">Sensor Kadens (Gowes / Langkah)</div>
-                <div class="toggle-subtext" id="cadenceCardSubtext">Geser putaran pedal (RPM) atau frekuensi langkah lari (SPM).</div>
+                <div class="card-heading" id="cadenceCardHeading">Kadens</div>
+                <div class="toggle-subtext" id="cadenceCardSubtext">RPM untuk sepeda; SPM untuk lari.</div>
               </div>
             </div>
             <label class="apple-toggle">
-              <input type="checkbox" id="cadenceEnabledCheck" checked />
+              <input type="checkbox" id="cadenceEnabledCheck" />
               <span class="apple-toggle-slider"></span>
             </label>
           </div>
 
-          <div class="toggle-expandable-panel" id="panelCadence" style="margin-top: 18px;">
+          <div class="toggle-expandable-panel" id="panelCadence" style="display: none; margin-top: 18px;">
             <!-- Target Cadence Slider -->
             <div class="apple-slider-group" style="margin-bottom: 20px;">
               <div class="slider-label-row">
@@ -633,28 +691,28 @@
 
         <div class="page-header-block">
           <div class="page-eyebrow">TAHAP 3 DARI 4</div>
-          <h2 class="page-title">Identitas Perangkat GPS</h2>
-          <p class="page-subtitle">Pilih model jam tangan atau cyclocomputer yang akan dicatat resmi pada berkas biner FIT.</p>
+          <h2 class="page-title">Perangkat GPS</h2>
+          <p class="page-subtitle">Pilih perangkat aktivitas.</p>
         </div>
 
         <div class="glass-card">
-          <label class="form-label" for="deviceBrandDropdown">Penyaring Produsen Perangkat</label>
+          <label class="form-label" for="deviceBrandDropdown">Merek perangkat</label>
           <div class="glass-select-wrap">
             <select class="glass-select" id="deviceBrandDropdown">
-              <option value="ALL">Semua Produsen Terdaftar</option>
-              <option value="Garmin" selected>Garmin (Forerunner &amp; Edge)</option>
-              <option value="COROS">COROS (PACE &amp; APEX)</option>
-              <option value="Apple">Apple Watch (Ultra &amp; Series)</option>
-              <option value="Wahoo Fitness">Wahoo (ELEMNT &amp; RIVAL)</option>
-              <option value="Suunto">Suunto (Race &amp; Vertical)</option>
-              <option value="Polar">Polar (Vantage &amp; Pacer)</option>
+              <option value="ALL">Semua merek</option>
+              <option value="Garmin" selected>Garmin</option>
+              <option value="COROS">COROS</option>
+              <option value="Apple">Apple Watch</option>
+              <option value="Wahoo Fitness">Wahoo</option>
+              <option value="Suunto">Suunto</option>
+              <option value="Polar">Polar</option>
             </select>
             <div class="select-chevron">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
           </div>
 
-          <label class="form-label" for="deviceModelDropdown" style="margin-top: 14px;">Pilih Model Perangkat Resmi</label>
+          <label class="form-label" for="deviceModelDropdown" style="margin-top: 14px;">Model perangkat</label>
           <div class="glass-select-wrap">
             <select class="glass-select" id="deviceModelDropdown">
               <!-- Dynamically populated via app.js -->
@@ -668,8 +726,8 @@
         <!-- Selected Device Identity Card -->
         <div class="glass-card device-verified-card">
           <div class="card-title-row">
-            <span class="card-heading">Konfirmasi Metadata Biner</span>
-            <span class="status-pill pill-blue" id="selectedDeviceTypeBadge">SPORTWATCH</span>
+            <span class="card-heading">Perangkat terpilih</span>
+            <span class="status-pill pill-blue" id="selectedDeviceTypeBadge">Jam tangan</span>
           </div>
 
           <div class="device-spec-row">
@@ -682,8 +740,7 @@
             </div>
             <div class="device-spec-info">
               <div class="device-model-name" id="selectedDeviceTitle">Garmin Forerunner 265</div>
-              <div class="device-strava-label">Label Strava: <strong id="selectedDeviceStravaName">Garmin Forerunner 265</strong></div>
-              <div class="device-ids-sub" id="selectedDeviceIdsBadge">Manufacturer ID: 1 • Product ID: 4257</div>
+              <div class="device-strava-label">Nama aktivitas: <strong id="selectedDeviceStravaName">Garmin Forerunner 265</strong></div>
             </div>
           </div>
         </div>
@@ -700,7 +757,7 @@
         <div class="page-header-block">
           <div class="page-eyebrow">SELESAI</div>
           <h2 class="page-title">Aktivitas Anda Siap</h2>
-          <p class="page-subtitle">Seluruh simulasi fisiologi telah diverifikasi dan siap diunduh dalam format berkas biner FIT resmi.</p>
+          <p class="page-subtitle">Unduh aktivitas sebagai FIT atau GPX.</p>
         </div>
 
         <!-- Digital Activity Ticket Pass (Apple Wallet Style) -->
@@ -732,7 +789,7 @@
             <div class="ticket-stat-box">
               <div class="ticket-num-val" id="simAvgPrimaryVal">05:30</div>
               <div class="ticket-num-unit" id="simAvgPrimaryUnit">/km</div>
-              <div class="ticket-num-label" id="simAvgPrimaryLabel">Avg Pace</div>
+              <div class="ticket-num-label" id="simAvgPrimaryLabel">Pace rata-rata</div>
             </div>
           </div>
 
@@ -745,23 +802,27 @@
               <strong class="detail-val">+<span id="ticketGainVal">224</span> m</strong>
             </div>
             <div class="detail-cell">
-              <span class="detail-label">Detak Jantung (Avg / Max)</span>
-              <strong class="detail-val"><span id="simHrVal">148 / 188</span> BPM</strong>
+              <span class="detail-label" id="simHrSummaryLabel">Detak jantung (rata-rata / puncak)</span>
+              <strong class="detail-val"><span id="simHrVal">—</span><span id="simHrSummaryUnit" style="display: none;"> BPM</span></strong>
+            </div>
+            <div class="detail-cell" id="simRestHrSummaryCell" style="display: none;">
+              <span class="detail-label" id="simRestHrSummaryLabel">HR istirahat (setelan)</span>
+              <strong class="detail-val"><span id="simRestHrVal">65</span> BPM</strong>
             </div>
             <div class="detail-cell">
               <span class="detail-label" id="simMaxSpeedTitle">Kecepatan Maksimal</span>
-              <strong class="detail-val"><span id="simMaxSpeedVal">54.0</span> <span id="simMaxSpeedUnit">km/h</span></strong>
+              <strong class="detail-val"><span id="simMaxSpeedVal">54.0</span> <span id="simMaxSpeedUnit">km/jam</span></strong>
             </div>
             <div class="detail-cell">
-              <span class="detail-label">Kadens (Avg / Max)</span>
-              <strong class="detail-val"><span id="simCadenceVal">172 / 195</span> <span id="simCadenceUnit">SPM</span></strong>
+              <span class="detail-label" id="simCadenceSummaryLabel">Kadens (rata-rata / puncak)</span>
+              <strong class="detail-val"><span id="simCadenceVal">—</span> <span id="simCadenceUnit" style="display: none;">SPM</span></strong>
             </div>
             <div class="detail-cell">
               <span class="detail-label">Estimasi Kalori</span>
               <strong class="detail-val"><span id="simCaloriesVal">512</span> kkal</strong>
             </div>
             <div class="detail-cell">
-              <span class="detail-label">Perangkat Resmi</span>
+              <span class="detail-label" id="simDeviceSummaryLabel">Perangkat GPS</span>
               <strong class="detail-val" id="ticketDeviceName">Garmin Forerunner 265</strong>
             </div>
           </div>
@@ -769,11 +830,11 @@
 
         <!-- Export Format Dropdown -->
         <div class="glass-card">
-          <label class="form-label" for="exportFormatDropdown">Format Berkas Ekspor</label>
+          <label class="form-label" for="exportFormatDropdown">Format ekspor</label>
           <div class="glass-select-wrap">
             <select class="glass-select" id="exportFormatDropdown">
               <option value="FIT" selected>Garmin FIT Protocol 2.0 (.fit) — Direkomendasikan untuk Strava</option>
-              <option value="GPX">Standard GPS Exchange Format (.gpx)</option>
+              <option value="GPX">GPX (.gpx)</option>
             </select>
             <div class="select-chevron">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
@@ -783,7 +844,7 @@
           <!-- Primary Download Button -->
           <button type="button" class="glass-btn-primary full-width" id="downloadFitBtn" style="margin-top: 16px;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Unduh Berkas .FIT Resmi</span>
+            <span>Unduh .FIT</span>
           </button>
 
           <!-- Direct Upload to Strava Link -->
@@ -919,6 +980,6 @@
     <button id="langIdBtn"></button>
   </div>
 
-  <script src="app.js?v=20261207a"></script>
+  <script src="app.js?v=20261226j"></script>
 </body>
 </html>

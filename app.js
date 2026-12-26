@@ -132,19 +132,19 @@ const I18N = {
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div>
           <strong>1. Route</strong>
-          <p style="color:var(--text-secondary);">Upload a <code>.gpx</code> file, draw a custom non-toll road route on the map, or use the sample route.</p>
+          <p style="color:var(--text-secondary);">Import GPX, draw a route, or choose a sample.</p>
         </div>
         <div>
           <strong>2. Setup</strong>
-          <p style="color:var(--text-secondary);">Select <strong>Cycling</strong> or <strong>Running</strong>, choose a pacing profile, and set your target speed/pace, heart rate, cadence, and power.</p>
+          <p style="color:var(--text-secondary);">Choose a sport, target, stops, and sensors.</p>
         </div>
         <div>
           <strong>3. Telemetry</strong>
-          <p style="color:var(--text-secondary);">Inspect elevation, speed, power, heart rate, and 1.0 km splits.</p>
+          <p style="color:var(--text-secondary);">Review the charts and split times.</p>
         </div>
         <div>
           <strong>4. Export .FIT</strong>
-          <p style="color:var(--text-secondary);">Select your GPS device (52 Cyclocomps &amp; 61 Sportwatches), download the <code>.fit</code> file, and upload directly to Strava.</p>
+          <p style="color:var(--text-secondary);">Choose a device, download the <code>.fit</code> file, then upload it to Strava.</p>
         </div>
       </div>
     `
@@ -272,19 +272,19 @@ const I18N = {
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div>
           <strong>1. Rute</strong>
-          <p style="color:var(--text-secondary);">Unggah file <code>.gpx</code>, gambar rute jalan raya bebas tol di peta, atau gunakan rute contoh.</p>
+          <p style="color:var(--text-secondary);">Unggah GPX, gambar rute, atau pilih rute contoh.</p>
         </div>
         <div>
           <strong>2. Pengaturan</strong>
-          <p style="color:var(--text-secondary);">Pilih <strong>Sepeda</strong> atau <strong>Lari</strong>, pilih profil pace, lalu atur target kecepatan/pace, detak jantung, cadence, dan power.</p>
+          <p style="color:var(--text-secondary);">Pilih olahraga, target, jeda, dan sensor.</p>
         </div>
         <div>
           <strong>3. Telemetri</strong>
-          <p style="color:var(--text-secondary);">Periksa grafik elevasi, kecepatan, power, detak jantung, dan tabel split per 1 km.</p>
+          <p style="color:var(--text-secondary);">Tinjau grafik dan split aktivitas.</p>
         </div>
         <div>
           <strong>4. Ekspor .FIT</strong>
-          <p style="color:var(--text-secondary);">Pilih perangkat GPS (52 Cyclocomp &amp; 61 Sportwatch), unduh file <code>.fit</code>, lalu unggah ke Strava.</p>
+          <p style="color:var(--text-secondary);">Pilih perangkat, unduh file <code>.fit</code>, lalu unggah ke Strava.</p>
         </div>
       </div>
     `
@@ -1127,13 +1127,17 @@ const SimulationEngine = {
     if (settings && settings.manualStopsEnabled && settings.manualStopsCount > 0 && totalDistanceMeters >= 500) {
       const count = Math.min(10, Math.max(1, settings.manualStopsCount));
       const duration = Math.max(15, settings.manualStopDurationSec || 90);
+      const customPositions = Array.isArray(settings.manualStopPositionsKm)
+        ? settings.manualStopPositionsKm.slice(0, count).map((km) => Math.max(0, Math.min(totalDistanceMeters / 1000, Number(km))))
+        : [];
       const stops = [];
       for (let i = 1; i <= count; i++) {
-        const d = (i / (count + 1)) * totalDistanceMeters;
+        const km = customPositions.length === count ? customPositions[i - 1] : (i / (count + 1)) * (totalDistanceMeters / 1000);
+        const d = km * 1000;
         stops.push({
           distanceMeters: d,
           durationSeconds: duration,
-          reason: `Jeda Istirahat ${i}`
+          reason: `Jeda ${i} • km ${km.toFixed(1)}`
         });
       }
       return stops;
@@ -1492,6 +1496,25 @@ const SimulationEngine = {
         isStopped: Boolean(stopEvent),
         stopReason: stopEvent ? stopEvent.reason : null,
         explainReason
+      });
+    }
+
+    if (settings.hrConfig.enabled && simPoints.length > 0) {
+      const hrFloor = settings.hrConfig.restingHr;
+      const hrCeiling = settings.hrConfig.maxHr;
+      const targetMean = Math.max(hrFloor, Math.min(hrCeiling, settings.hrConfig.averageHr));
+      let lowOffset = hrFloor - hrCeiling;
+      let highOffset = hrCeiling - hrFloor;
+      for (let iteration = 0; iteration < 32; iteration++) {
+        const offset = (lowOffset + highOffset) / 2;
+        let sum = 0;
+        for (const point of simPoints) sum += Math.max(hrFloor, Math.min(hrCeiling, point.heartRate + offset));
+        if (sum / simPoints.length < targetMean) lowOffset = offset;
+        else highOffset = offset;
+      }
+      const offset = (lowOffset + highOffset) / 2;
+      simPoints.forEach((point) => {
+        point.heartRate = Math.max(hrFloor, Math.min(hrCeiling, Math.round(point.heartRate + offset)));
       });
     }
 
@@ -2096,7 +2119,7 @@ const AppState = {
   intelligence: null,
   simulationResult: null,
   selectedDeviceId: "garmin_edge_1040",
-  deviceTypeFilter: "CYCLOCOMP",
+  deviceTypeFilter: "ALL",
   deviceBrandFilter: "ALL",
   deviceSearchQuery: "",
   cursorIndex: 0,
@@ -2106,22 +2129,26 @@ const AppState = {
     sport: "CYCLING",
     profileId: "ENDURANCE_RIDE",
     targetAvgSpeedKmh: 28.0,
-    enableMaxSpeed: true,
+    enableMaxSpeed: false,
     desiredMaxSpeedKmh: 54.0,
     targetAvgPaceSecPerKm: 330,
-    enableBestPace: true,
+    enableBestPace: false,
     desiredBestPaceSec: 255,
     smartStopPreset: "NONE",
+    manualStopsEnabled: false,
+    manualStopsCount: 2,
+    manualStopDurationSec: 300,
+    manualStopPositionsKm: [],
     startEpochMillis: Date.now() - 7200 * 1000,
     activityTitle: "Morning Ride",
     hrConfig: {
-      enabled: true,
+      enabled: false,
       restingHr: 65,
       averageHr: 148,
       maxHr: 188
     },
     cadenceConfig: {
-      enabled: true,
+      enabled: false,
       targetCadence: 86,
       maxCadence: 115,
       coastingMode: "ZERO_RPM",
@@ -2550,18 +2577,37 @@ function renderProfileSelector() {
     sceneRunning.style.display = isCycling ? "none" : "block";
   }
 
-  document.getElementById("cyclingSolverControls").style.display = isCycling ? "block" : "none";
-  document.getElementById("runningSolverControls").style.display = isCycling ? "none" : "block";
-  document.getElementById("coastingModeGroup").style.display = isCycling ? "block" : "none";
-  document.getElementById("climbingDropGroup").style.display = isCycling ? "block" : "none";
-  document.getElementById("powerMeterCard").style.display = isCycling ? "block" : "none";
+  [
+    ["cyclingSolverControls", isCycling ? "block" : "none"],
+    ["runningSolverControls", isCycling ? "none" : "block"],
+    ["coastingModeGroup", isCycling ? "block" : "none"],
+    ["climbingDropGroup", isCycling ? "block" : "none"],
+    ["powerMeterCard", isCycling ? "block" : "none"]
+  ].forEach(([id, display]) => {
+    const element = document.getElementById(id);
+    if (element) element.style.display = display;
+  });
 
   const cadUnit = isCycling ? "rpm" : "spm";
   document.getElementById("targetCadenceValLabel").textContent = `${AppState.settings.cadenceConfig.targetCadence} ${cadUnit}`;
 }
 
+function syncHeartRateSettingsFromControls() {
+  const values = [
+    ["avgHrSlider", "averageHr"],
+    ["maxHrSlider", "maxHr"],
+    ["restingHrSlider", "restingHr"]
+  ];
+  values.forEach(([elementId, settingKey]) => {
+    const input = document.getElementById(elementId);
+    const value = input ? Number(input.value) : NaN;
+    if (Number.isFinite(value)) AppState.settings.hrConfig[settingKey] = value;
+  });
+}
+
 function executeFullSimulation() {
   if (!AppState.currentTrack) return;
+  syncHeartRateSettingsFromControls();
   const res = SimulationEngine.simulate(AppState.currentTrack, AppState.settings, AppState.intelligence);
   AppState.simulationResult = res;
 
@@ -2589,6 +2635,22 @@ function renderSimulationPreview() {
   if (!res || !track) return;
 
   const isCycling = res.settings.sport === "CYCLING";
+  const isId = AppState.lang === "id";
+  const ticketTitle = document.getElementById("ticketTrackTitle");
+  const ticketSport = document.getElementById("ticketSportBadge");
+  const ticketGain = document.getElementById("ticketGainVal");
+  const ticketDateTime = document.getElementById("ticketDateTimeDisplay");
+  if (ticketTitle) ticketTitle.textContent = track.name;
+  if (ticketSport) ticketSport.textContent = isId
+    ? (isCycling ? "BERSEPEDA" : "LARI")
+    : (isCycling ? "CYCLING" : "RUNNING");
+  if (ticketGain) ticketGain.textContent = Math.round(track.elevationGainMeters).toString();
+  if (ticketDateTime) {
+    const date = new Date(res.settings.startEpochMillis);
+    const dateLabel = date.toLocaleDateString(isId ? "id-ID" : "en-US", { weekday: "short", day: "numeric", month: "short" });
+    const timeLabel = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")} WIB`;
+    ticketDateTime.textContent = `${dateLabel}, ${timeLabel}`;
+  }
   const feasBadge = document.getElementById("feasibilityBadge");
   feasBadge.textContent = res.targetFeasible ? "READY" : "LIMIT";
   feasBadge.className = "status-badge " + (res.targetFeasible ? "badge-green" : "badge-amber");
@@ -2599,26 +2661,54 @@ function renderSimulationPreview() {
 
   document.getElementById("simDistVal").textContent = (res.totalDistanceMeters / 1000.0).toFixed(2);
   document.getElementById("simMovingTimeVal").textContent = formatDuration(res.movingTimeSeconds);
-  document.getElementById("simElapsedSub").textContent =
-    res.totalTimeSeconds > res.movingTimeSeconds ? `(Elapsed ${formatDuration(res.totalTimeSeconds)})` : "";
+  document.getElementById("simElapsedSub").textContent = isId
+    ? `Durasi total ${formatDuration(res.totalTimeSeconds)}`
+    : `Total time ${formatDuration(res.totalTimeSeconds)}`;
 
-  document.getElementById("simAvgPrimaryLabel").textContent = isCycling ? "Avg Speed" : "Avg Pace";
+  document.getElementById("simAvgPrimaryLabel").textContent = isId
+    ? (isCycling ? "Kecepatan rata-rata" : "Pace rata-rata")
+    : (isCycling ? "Average speed" : "Average pace");
   document.getElementById("simAvgPrimaryVal").textContent = isCycling
     ? res.averageMovingSpeedKmh.toFixed(1)
     : res.averageMovingPaceFormatted;
-  document.getElementById("simAvgPrimaryUnit").textContent = isCycling ? "km/h" : "min/km";
+  document.getElementById("simAvgPrimaryUnit").textContent = isCycling ? (isId ? "km/jam" : "km/h") : "min/km";
 
-  document.getElementById("simMaxPrimaryLabel").textContent = isCycling ? "Max Speed" : "Best Pace";
+  document.getElementById("simMaxPrimaryLabel").textContent = isId
+    ? (isCycling ? "Kecepatan maksimal" : "Pace terbaik")
+    : (isCycling ? "Maximum speed" : "Best pace");
   document.getElementById("simMaxPrimaryVal").textContent = isCycling
     ? res.maxSpeedKmh.toFixed(1)
     : res.bestPaceFormatted;
-  document.getElementById("simMaxPrimaryUnit").textContent = isCycling ? "km/h" : "min/km";
+  document.getElementById("simMaxPrimaryUnit").textContent = isCycling ? (isId ? "km/jam" : "km/h") : "min/km";
+
+  const hrSummaryLabel = document.getElementById("simHrSummaryLabel");
+  const restHrSummaryLabel = document.getElementById("simRestHrSummaryLabel");
+  const cadenceSummaryLabel = document.getElementById("simCadenceSummaryLabel");
+  const deviceSummaryLabel = document.getElementById("simDeviceSummaryLabel");
+  if (hrSummaryLabel) hrSummaryLabel.textContent = isId ? "Detak jantung (rata-rata / puncak)" : "Heart rate (average / peak)";
+  if (restHrSummaryLabel) restHrSummaryLabel.textContent = isId ? "HR istirahat (setelan)" : "Resting HR (setting)";
+  if (cadenceSummaryLabel) cadenceSummaryLabel.textContent = isId ? "Kadens (rata-rata / puncak)" : "Cadence (average / peak)";
+  if (deviceSummaryLabel) deviceSummaryLabel.textContent = isId ? "Perangkat GPS" : "GPS device";
+  const restHrSummary = document.getElementById("simRestHrVal");
+  const restHrSummaryCell = document.getElementById("simRestHrSummaryCell");
+  const hrSummaryUnit = document.getElementById("simHrSummaryUnit");
+  const hrEnabled = Boolean(res.settings.hrConfig.enabled);
+  const hrAvailable = Number.isFinite(res.averageHeartRate);
+  if (restHrSummaryCell) restHrSummaryCell.style.display = hrEnabled ? "" : "none";
+  if (hrSummaryUnit) hrSummaryUnit.style.display = hrAvailable ? "" : "none";
+  const restingHr = Number(res.settings?.hrConfig?.restingHr ?? AppState.settings.hrConfig.restingHr);
+  if (restHrSummary && Number.isFinite(restingHr)) restHrSummary.textContent = String(restingHr);
 
   document.getElementById("simHrVal").textContent = res.averageHeartRate
     ? `${res.averageHeartRate} / ${res.maxHeartRate}`
-    : "OFF";
-  document.getElementById("simCadenceVal").textContent = res.averageCadence ? `${res.averageCadence}` : "OFF";
-  document.getElementById("simCadenceUnit").textContent = isCycling ? "rpm" : "spm";
+    : (isId ? "Nonaktif" : "Off");
+  const cadenceUnit = document.getElementById("simCadenceUnit");
+  const cadenceAvailable = Number.isFinite(res.averageCadence);
+  if (cadenceUnit) {
+    cadenceUnit.textContent = isCycling ? "rpm" : "spm";
+    cadenceUnit.style.display = cadenceAvailable ? "" : "none";
+  }
+  document.getElementById("simCadenceVal").textContent = cadenceAvailable ? `${res.averageCadence}` : (isId ? "Nonaktif" : "Off");
   document.getElementById("simAvgPowerVal").textContent = `${res.averagePower}`;
   document.getElementById("simNpPowerVal").textContent = `${res.normalizedPower}`;
   document.getElementById("simCaloriesVal").textContent = `${res.totalCalories}`;
@@ -2686,8 +2776,10 @@ function renderDeviceAndFitExport() {
   const isCyclocomp = device.deviceType === "CYCLOCOMP";
 
   // 1. Update Selected Device Summary in Tab 4
-  document.getElementById("selectedDeviceTitle").textContent = `${device.manufacturer} ${device.modelName}`;
-  document.getElementById("selectedDeviceIdsBadge").textContent = `ID ${device.fitMfrId}/${device.fitProdId}`;
+  const selectedDeviceTitle = document.getElementById("selectedDeviceTitle");
+  if (selectedDeviceTitle) selectedDeviceTitle.textContent = `${device.manufacturer} ${device.modelName}`;
+  const selectedDeviceIdsBadge = document.getElementById("selectedDeviceIdsBadge");
+  if (selectedDeviceIdsBadge) selectedDeviceIdsBadge.textContent = `ID ${device.fitMfrId}/${device.fitProdId}`;
 
   const stravaNameEl = document.getElementById("selectedDeviceStravaName");
   if (stravaNameEl) {
@@ -2949,7 +3041,7 @@ const BookFlow = {
     { label: "Langkah 1", desc: "Pengenalan" },
     { label: "Tahap 1 dari 4", desc: "Penentuan Rute" },
     { label: "Tahap 2 dari 4", desc: "Olahraga & Target" },
-    { label: "Tahap 3 dari 4", desc: "Identitas Perangkat" },
+    { label: "Tahap 3 dari 4", desc: "Perangkat GPS" },
     { label: "Selesai", desc: "Ringkasan & Ekspor" }
   ],
 
@@ -2985,7 +3077,10 @@ const BookFlow = {
     }
     if (fwdText) {
       if (pageNum === 1) fwdText.textContent = "Mulai Pembuatan Aktivitas";
-      else if (pageNum === this.totalPages) fwdText.textContent = "Unduh Berkas .FIT";
+      else if (pageNum === this.totalPages) {
+        const format = document.getElementById("exportFormatDropdown")?.value || "FIT";
+        fwdText.textContent = `Unduh Berkas .${format}`;
+      }
       else fwdText.textContent = "Lanjutkan";
     }
 
@@ -3002,9 +3097,22 @@ const BookFlow = {
         if (typeof RouteBuilderEngine !== "undefined" && RouteBuilderEngine.map) {
           RouteBuilderEngine.map.invalidateSize();
         }
+        const previewMap = PreviewLeafletMaps?.instances?.routeOverviewLeafletMap?.map;
+        const previewLine = PreviewLeafletMaps?.instances?.routeOverviewLeafletMap?.routeLine;
+        if (previewMap) {
+          previewMap.invalidateSize();
+          if (previewLine) previewMap.fitBounds(previewLine.getBounds(), { padding: [24, 24] });
+        }
       }, 250);
+      requestAnimationFrame(() => renderRouteAndIntelligence());
     }
     if (pageNum === 3) {
+      setTimeout(() => {
+        if (AppState.currentTrack && typeof PreviewLeafletMaps !== "undefined") {
+          PreviewLeafletMaps.renderOrUpdate("stopLocationLeafletMap", AppState.currentTrack, AppState.cursorIndex);
+          PreviewLeafletMaps.instances?.stopLocationLeafletMap?.map?.invalidateSize();
+        }
+      }, 80);
       setTimeout(() => {
         if (typeof HorizontalRuler !== "undefined" && HorizontalRuler.containerEl) {
           HorizontalRuler.renderRuler(AppState.settings.sport);
@@ -3023,6 +3131,20 @@ const BookFlow = {
   },
 
   nextPage() {
+    if (this.currentPage === 2) {
+      const source = document.getElementById("routeSourceDropdown")?.value || "PRESET";
+      if (source === "IMPORT" && !RouteBuilderEngine.importedTrackReady) {
+        RouteBuilderEngine.setStatus("Import a valid GPX file before continuing.", "Unggah GPX yang valid sebelum melanjutkan.");
+        document.getElementById("panelSourceImport")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (source === "MAP" && (!RouteBuilderEngine.builtTrack || RouteBuilderEngine.builtTrack.points.length < 2)) {
+        RouteBuilderEngine.setStatus("Add at least two map points to create a route.", "Tambahkan minimal dua titik pada peta untuk membuat rute.");
+        document.getElementById("panelSourceMap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (!AppState.currentTrack?.points || AppState.currentTrack.points.length < 2) return;
+    }
     if (this.currentPage === this.totalPages) {
       downloadSelectedExportFile();
     } else {
@@ -3296,6 +3418,32 @@ const HorizontalRuler = {
       this.handleScroll();
     }, { passive: true });
 
+    let dragPointerId = null;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    this.containerEl.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dragPointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartScroll = this.containerEl.scrollLeft;
+      this.containerEl.classList.add("is-dragging");
+      this.containerEl.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    this.containerEl.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== dragPointerId) return;
+      this.containerEl.scrollLeft = dragStartScroll - (e.clientX - dragStartX);
+    });
+    const stopDrag = (e) => {
+      if (e.pointerId !== dragPointerId) return;
+      dragPointerId = null;
+      this.containerEl.classList.remove("is-dragging");
+      if (this.containerEl.hasPointerCapture(e.pointerId)) this.containerEl.releasePointerCapture(e.pointerId);
+    };
+    this.containerEl.addEventListener("pointerup", stopDrag);
+    this.containerEl.addEventListener("pointercancel", stopDrag);
+
     window.addEventListener("resize", () => {
       if (typeof BookFlow !== "undefined" && BookFlow.currentPage === 3) {
         this.renderRuler(this.currentMode);
@@ -3448,21 +3596,18 @@ function populateDeviceDropdowns() {
   if (!modelSelect) return;
 
   const selectedBrand = brandSelect ? brandSelect.value : "ALL";
-  const isCycling = AppState.settings.sport === "CYCLING";
-  const requiredType = isCycling ? "CYCLOCOMP" : "SPORTWATCH";
-
-  const filtered = DEVICE_PROFILES.filter((d) => {
-    const matchType = d.deviceType === requiredType;
-    const matchBrand = selectedBrand === "ALL" || d.manufacturer.toLowerCase().includes(selectedBrand.toLowerCase());
-    return matchType && matchBrand;
+  const sport = AppState.settings.sport;
+  const list = DEVICE_PROFILES.filter((device) => {
+    const supportsSport = Array.isArray(device.supportedSports) && device.supportedSports.includes(sport);
+    const matchesBrand = selectedBrand === "ALL" || device.manufacturer.toLowerCase() === selectedBrand.toLowerCase();
+    return supportsSport && matchesBrand;
   });
 
-  const list = filtered.length > 0 ? filtered : DEVICE_PROFILES.filter((d) => d.deviceType === requiredType);
-
-  modelSelect.innerHTML = list.map((d) => {
+  modelSelect.disabled = list.length === 0;
+  modelSelect.innerHTML = list.length > 0 ? list.map((d) => {
     const isSelected = d.id === AppState.selectedDeviceId;
     return `<option value="${d.id}" ${isSelected ? "selected" : ""}>${d.manufacturer} — ${d.modelName}</option>`;
-  }).join("");
+  }).join("") : `<option value="">Tidak ada model untuk cabang olahraga ini</option>`;
 
   if (list.length > 0 && !list.some((d) => d.id === AppState.selectedDeviceId)) {
     AppState.selectedDeviceId = list[0].id;
@@ -3470,6 +3615,11 @@ function populateDeviceDropdowns() {
   }
 
   updateSelectedDeviceCard();
+  if (AppState.simulationResult) {
+    const selectedDevice = DEVICE_PROFILES.find((device) => device.id === AppState.selectedDeviceId) || DEVICE_PROFILES[0];
+    AppState.fitBytes = FitBinaryCodec.generateFitBytes(AppState.simulationResult, selectedDevice);
+    AppState.fitReport = FitBinaryCodec.validateFitBytes(AppState.fitBytes, AppState.simulationResult, selectedDevice);
+  }
   if (typeof CustomDropdownManager !== "undefined") {
     CustomDropdownManager.refresh(modelSelect);
   }
@@ -3491,8 +3641,35 @@ function updateSelectedDeviceCard() {
   if (ticketDev) ticketDev.textContent = name;
   if (idsEl) idsEl.textContent = `Manufacturer ID: ${dev.fitMfrId} • Product ID: ${dev.fitProdId}`;
   if (badgeEl) {
-    badgeEl.textContent = dev.deviceType === "CYCLOCOMP" ? "CYCLOCOMP • SEPEDA" : "SPORTWATCH • LARI";
+    badgeEl.textContent = dev.deviceType === "CYCLOCOMP" ? "Komputer sepeda" : "Jam tangan";
   }
+}
+
+function syncStopLocationInputs(count, totalKm) {
+  const container = document.getElementById("stopLocationInputs");
+  if (!container) return [];
+  const inputs = Array.from(container.querySelectorAll("input[data-stop-index]"));
+  let positions = inputs.map((input) => Number(input.value));
+  const needsInitialPositions = totalKm > 0 && inputs.length === count && positions.every((km) => !Number.isFinite(km) || km <= 0);
+  if (inputs.length !== count || needsInitialPositions) {
+    const saved = AppState.settings.manualStopPositionsKm || [];
+    positions = !needsInitialPositions && saved.length === count
+      ? saved.slice()
+      : Array.from({ length: count }, (_, i) => Math.round(((i + 1) / (count + 1)) * totalKm * 10) / 10);
+    container.innerHTML = positions.map((km, index) => `
+      <label class="stop-location-row">
+        <span>Jeda ${index + 1}</span>
+        <div class="stop-km-field"><input type="number" data-stop-index="${index}" min="0.1" max="${totalKm.toFixed(1)}" step="0.1" value="${km.toFixed(1)}" aria-label="Lokasi jeda ${index + 1} dalam kilometer"><span>km</span></div>
+      </label>`).join("");
+    positions = Array.from(container.querySelectorAll("input[data-stop-index]"), (input) => Number(input.value));
+  }
+  Array.from(container.querySelectorAll("input[data-stop-index]")).forEach((input, index) => {
+    input.max = totalKm.toFixed(1);
+    input.min = totalKm > 0 ? "0.1" : "0";
+    const value = Number(input.value);
+    if (!Number.isFinite(value) || value > totalKm) input.value = Math.min(totalKm, Math.max(0, positions[index] || 0)).toFixed(1);
+  });
+  return Array.from(container.querySelectorAll("input[data-stop-index]"), (input) => Math.max(0, Math.min(totalKm, Number(input.value) || 0)));
 }
 
 function updateManualStopsState() {
@@ -3502,30 +3679,66 @@ function updateManualStopsState() {
   const durSelect = document.getElementById("stopDurationDropdown");
   const noteEl = document.getElementById("stopsImpactNote");
 
-  const isEnabled = toggle ? toggle.checked : true;
+  const isEnabled = toggle ? toggle.checked : Boolean(AppState.settings.manualStopsEnabled);
   if (panel) panel.style.display = isEnabled ? "block" : "none";
 
   const count = parseInt(countSelect ? countSelect.value : "2", 10);
   const dur = parseInt(durSelect ? durSelect.value : "90", 10);
+  const totalKm = (AppState.currentTrack?.totalDistanceMeters || 0) / 1000;
+  const stopPositions = syncStopLocationInputs(count, totalKm);
 
   AppState.settings.manualStopsEnabled = isEnabled;
   AppState.settings.manualStopsCount = isEnabled ? count : 0;
   AppState.settings.manualStopDurationSec = dur;
+  AppState.settings.manualStopPositionsKm = stopPositions;
 
   if (noteEl) {
     if (isEnabled && count > 0) {
       const totalSec = count * dur;
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      const durStr = s > 0 ? `${m} Menit ${s} Detik` : `${m} Menit`;
-      noteEl.innerHTML = `Total Jeda: <strong>${durStr}</strong> (${count} kali @ ${dur} detik) • Kecepatan, daya &amp; kadens menjadi 0 selama jeda.`;
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const durStr = [h ? `${h} jam` : "", m ? `${m} menit` : ""].filter(Boolean).join(" ") || `${totalSec} detik`;
+      noteEl.innerHTML = `Total jeda: <strong>${durStr}</strong> • Waktu total mencakup jeda.`;
     } else {
-      noteEl.innerHTML = `Tanpa Jeda: Aktivitas berlangsung tanpa henti (non-stop).`;
+      noteEl.textContent = "Jeda tidak aktif.";
     }
   }
 
   executeFullSimulation();
+  if (typeof PreviewLeafletMaps !== "undefined" && AppState.currentTrack) {
+    ["routeOverviewLeafletMap", "stopLocationLeafletMap"].forEach((mapId) => {
+      const mapState = PreviewLeafletMaps.instances?.[mapId];
+      if (mapState) PreviewLeafletMaps.updateStopMarkers(mapState, mapId, AppState.currentTrack);
+    });
+  }
   updateTicketSummary();
+}
+
+function syncOptionalFeatureControls() {
+  const syncPanel = (checkboxId, panelId, enabled) => {
+    const checkbox = document.getElementById(checkboxId);
+    const panel = document.getElementById(panelId);
+    if (checkbox) checkbox.checked = Boolean(enabled);
+    if (panel) panel.style.display = enabled ? "block" : "none";
+  };
+  const syncRange = (checkboxId, sliderId, labelId, enabled) => {
+    const checkbox = document.getElementById(checkboxId);
+    const slider = document.getElementById(sliderId);
+    const label = document.getElementById(labelId);
+    if (checkbox) checkbox.checked = Boolean(enabled);
+    if (slider) {
+      slider.disabled = !enabled;
+      slider.style.display = enabled ? "" : "none";
+    }
+    if (label) label.style.display = enabled ? "" : "none";
+  };
+
+  syncPanel("hrEnabledCheck", "panelHeartRate", AppState.settings.hrConfig.enabled);
+  syncPanel("cadenceEnabledCheck", "panelCadence", AppState.settings.cadenceConfig.enabled);
+  syncRange("enableMaxSpeedCheck", "desiredMaxSpeedSlider", "desiredMaxSpeedLabel", AppState.settings.enableMaxSpeed);
+  syncRange("enableBestPaceCheck", "desiredBestPaceSlider", "desiredBestPaceLabel", AppState.settings.enableBestPace);
+  const stopsToggle = document.getElementById("toggleManualStops");
+  if (stopsToggle) stopsToggle.checked = Boolean(AppState.settings.manualStopsEnabled);
 }
 
 function updateTicketSummary() {
@@ -3533,14 +3746,35 @@ function updateTicketSummary() {
   const track = AppState.currentTrack;
   if (!res || !track) return;
 
+  let hrControlsChanged = false;
+  [
+    ["avgHrSlider", "averageHr"],
+    ["maxHrSlider", "maxHr"],
+    ["restingHrSlider", "restingHr"]
+  ].forEach(([elementId, settingKey]) => {
+    const input = document.getElementById(elementId);
+    const value = input ? Number(input.value) : NaN;
+    if (Number.isFinite(value) && AppState.settings.hrConfig[settingKey] !== value) {
+      AppState.settings.hrConfig[settingKey] = value;
+      hrControlsChanged = true;
+    }
+  });
+  if (hrControlsChanged) {
+    executeFullSimulation();
+    return;
+  }
+
   const isCycling = res.settings.sport === "CYCLING";
+  const isId = AppState.lang === "id";
   const ticketTitle = document.getElementById("ticketTrackTitle");
   const ticketSport = document.getElementById("ticketSportBadge");
   const ticketGain = document.getElementById("ticketGainVal");
   const ticketDateTime = document.getElementById("ticketDateTimeDisplay");
 
   if (ticketTitle) ticketTitle.textContent = track.name;
-  if (ticketSport) ticketSport.textContent = isCycling ? "BERSEPEDA • CYCLING" : "LARI • RUNNING";
+  if (ticketSport) ticketSport.textContent = isId
+    ? (isCycling ? "BERSEPEDA" : "LARI")
+    : (isCycling ? "CYCLING" : "RUNNING");
   if (ticketGain) ticketGain.textContent = Math.round(track.elevationGainMeters).toString();
 
   const d = new Date(AppState.settings.startEpochMillis);
@@ -3555,6 +3789,7 @@ function updateTicketSummary() {
   const priUnit = document.getElementById("simAvgPrimaryUnit");
   const priLbl = document.getElementById("simAvgPrimaryLabel");
   const hrEl = document.getElementById("simHrVal");
+  const restHrEl = document.getElementById("simRestHrVal");
   const calEl = document.getElementById("simCaloriesVal");
   const maxSpdTitle = document.getElementById("simMaxSpeedTitle");
   const maxSpdVal = document.getElementById("simMaxSpeedVal");
@@ -3564,17 +3799,43 @@ function updateTicketSummary() {
 
   if (distEl) distEl.textContent = (res.totalDistanceMeters / 1000.0).toFixed(2);
   if (moveEl) moveEl.textContent = formatDuration(res.movingTimeSeconds);
-  if (elapEl) elapEl.textContent = res.totalTimeSeconds > res.movingTimeSeconds ? `Total ${formatDuration(res.totalTimeSeconds)}` : `Total ${formatDuration(res.movingTimeSeconds)}`;
-  if (priLbl) priLbl.textContent = isCycling ? "Avg Speed" : "Avg Pace";
+  if (elapEl) elapEl.textContent = isId
+    ? `Durasi total ${formatDuration(res.totalTimeSeconds)}`
+    : `Total time ${formatDuration(res.totalTimeSeconds)}`;
+  if (priLbl) priLbl.textContent = isId
+    ? (isCycling ? "Kecepatan rata-rata" : "Pace rata-rata")
+    : (isCycling ? "Average speed" : "Average pace");
   if (priVal) priVal.textContent = isCycling ? res.averageMovingSpeedKmh.toFixed(1) : res.averageMovingPaceFormatted;
-  if (priUnit) priUnit.textContent = isCycling ? "km/jam" : "/km";
-  if (hrEl) hrEl.textContent = res.averageHeartRate ? `${res.averageHeartRate} / ${res.maxHeartRate}` : "OFF";
+  if (priUnit) priUnit.textContent = isCycling ? (isId ? "km/jam" : "km/h") : "/km";
+  const restHrCell = document.getElementById("simRestHrSummaryCell");
+  const hrUnit = document.getElementById("simHrSummaryUnit");
+  const cadenceIsAvailable = Number.isFinite(res.averageCadence);
+  if (hrEl) hrEl.textContent = Number.isFinite(res.averageHeartRate)
+    ? `${res.averageHeartRate} / ${res.maxHeartRate}`
+    : (isId ? "Nonaktif" : "Off");
+  if (hrUnit) hrUnit.style.display = Number.isFinite(res.averageHeartRate) ? "" : "none";
+  if (restHrCell) restHrCell.style.display = res.settings.hrConfig.enabled ? "" : "none";
+  const restingHr = Number(res.settings?.hrConfig?.restingHr ?? AppState.settings.hrConfig.restingHr);
+  if (restHrEl && Number.isFinite(restingHr)) restHrEl.textContent = String(restingHr);
+  const hrSummaryLabel = document.getElementById("simHrSummaryLabel");
+  const restHrSummaryLabel = document.getElementById("simRestHrSummaryLabel");
+  const cadenceSummaryLabel = document.getElementById("simCadenceSummaryLabel");
+  const deviceSummaryLabel = document.getElementById("simDeviceSummaryLabel");
+  if (hrSummaryLabel) hrSummaryLabel.textContent = isId ? "Detak jantung (rata-rata / puncak)" : "Heart rate (average / peak)";
+  if (restHrSummaryLabel) restHrSummaryLabel.textContent = isId ? "HR istirahat (setelan)" : "Resting HR (setting)";
+  if (cadenceSummaryLabel) cadenceSummaryLabel.textContent = isId ? "Kadens (rata-rata / puncak)" : "Cadence (average / peak)";
+  if (deviceSummaryLabel) deviceSummaryLabel.textContent = isId ? "Perangkat GPS" : "GPS device";
   if (calEl) calEl.textContent = `${res.totalCalories}`;
-  if (maxSpdTitle) maxSpdTitle.textContent = isCycling ? "Kecepatan Maksimal" : "Pace Terbaik";
+  if (maxSpdTitle) maxSpdTitle.textContent = isId
+    ? (isCycling ? "Kecepatan maksimal" : "Pace terbaik")
+    : (isCycling ? "Maximum speed" : "Best pace");
   if (maxSpdVal) maxSpdVal.textContent = isCycling ? (res.maxSpeedKmh ? res.maxSpeedKmh.toFixed(1) : "0.0") : (res.bestPaceFormatted || "-");
-  if (maxSpdUnit) maxSpdUnit.textContent = isCycling ? "km/jam" : "/km";
-  if (cadVal) cadVal.textContent = res.averageCadence ? `${res.averageCadence} / ${res.maxCadence || res.averageCadence}` : "OFF";
-  if (cadUnit) cadUnit.textContent = isCycling ? "RPM" : "SPM";
+  if (maxSpdUnit) maxSpdUnit.textContent = isCycling ? (isId ? "km/jam" : "km/h") : "/km";
+  if (cadVal) cadVal.textContent = cadenceIsAvailable ? `${res.averageCadence} / ${res.maxCadence || res.averageCadence}` : (isId ? "Nonaktif" : "Off");
+  if (cadUnit) {
+    cadUnit.textContent = isCycling ? "RPM" : "SPM";
+    cadUnit.style.display = cadenceIsAvailable ? "" : "none";
+  }
 
   updateSelectedDeviceCard();
 }
@@ -3585,7 +3846,7 @@ function downloadSelectedExportFile() {
   if (format === "GPX") {
     const track = AppState.currentTrack;
     if (!track || !track.points) return;
-    const gpxStr = RouteBuilderEngine.exportBuiltTrackToGpxXml ? RouteBuilderEngine.exportBuiltTrackToGpxXml(track) : "";
+    const gpxStr = RouteBuilderEngine.exportTrackToGpxXml ? RouteBuilderEngine.exportTrackToGpxXml(track) : "";
     if (!gpxStr) {
       downloadCurrentFitFile();
       return;
@@ -3640,6 +3901,7 @@ function initApp() {
       const textEl = document.getElementById("langCurrentText");
       if (textEl) textEl.textContent = AppState.lang.toUpperCase();
       applyLanguageAndTheme();
+      refreshActivityProfileOptions(AppState.settings.sport);
     });
   }
 
@@ -3661,6 +3923,8 @@ function initApp() {
 
     const hiddenSelect = document.getElementById("routeSourceDropdown");
     if (hiddenSelect) hiddenSelect.value = mode;
+    const previewHint = document.getElementById("routePreviewHint");
+    if (previewHint) previewHint.textContent = mode === "PRESET" ? "Rute populer" : mode === "IMPORT" ? "Unggah GPX untuk melihat pratinjau" : "Klik minimal dua titik pada peta";
 
     const panelPreset = document.getElementById("panelSourcePreset");
     const panelImport = document.getElementById("panelSourceImport");
@@ -3711,6 +3975,8 @@ function initApp() {
       else if (choice === "PIK") track = RouteProcessor.generateSamplePikRoute();
       else track = RouteProcessor.generateSampleDagoPakarRoute();
       setLoadedTrack(track);
+      const previewHint = document.getElementById("routePreviewHint");
+      if (previewHint) previewHint.textContent = `Preset • ${track.name}`;
     });
   }
 
@@ -3737,6 +4003,7 @@ function initApp() {
     });
     fileInput.addEventListener("change", () => {
       if (fileInput.files && fileInput.files[0]) loadGpxFile(fileInput.files[0]);
+      fileInput.value = "";
     });
   }
 
@@ -3759,15 +4026,35 @@ function initApp() {
   const builderApply = document.getElementById("builderApplyToSimBtn");
   if (builderApply) {
     builderApply.addEventListener("click", async () => {
-      if (!RouteBuilderEngine.builtTrack && RouteBuilderEngine.waypoints.length >= 2) {
-        await RouteBuilderEngine.rebuildAndPreviewTrack();
+      if (RouteBuilderEngine.isRoutingBusy) {
+        RouteBuilderEngine.setStatus(
+          "Wait for route calculation to finish.",
+          "Tunggu rute selesai dihitung."
+        );
+        return;
       }
-      const trackToUse = RouteBuilderEngine.builtTrack || AppState.currentTrack;
+      if (!RouteBuilderEngine.builtTrack && RouteBuilderEngine.waypoints.length >= 2) {
+        try {
+          await RouteBuilderEngine.rebuildAndPreviewTrack();
+        } catch (error) {
+          RouteBuilderEngine.setStatus(
+            `Route could not be built: ${error.message}`,
+            "Rute gagal dibuat. Periksa titik lalu coba lagi."
+          );
+          return;
+        }
+      }
+      const trackToUse = RouteBuilderEngine.builtTrack;
       if (!trackToUse || !trackToUse.points || trackToUse.points.length < 2) {
-        alert("Silakan klik minimal 2 titik pada peta terlebih dahulu.");
+        RouteBuilderEngine.setStatus(
+          "Add at least two points and wait for the route preview.",
+          "Tambahkan minimal dua titik dan tunggu pratinjau rute."
+        );
         return;
       }
       setLoadedTrack(trackToUse);
+      const previewHint = document.getElementById("routePreviewHint");
+      if (previewHint) previewHint.textContent = `Rute aktif • ${trackToUse.name}`;
       if (mapBox && mapBox.classList.contains("fullscreen-mode")) {
         mapBox.classList.remove("fullscreen-mode");
       }
@@ -3787,6 +4074,28 @@ function initApp() {
 
   // 4. Sport Select Dropdown & Ruler Initialization
   const sportDropdown = document.getElementById("sportSelectDropdown");
+  if (sportDropdown) sportDropdown.value = AppState.settings.sport;
+  const profileDropdown = document.getElementById("athleteProfileDropdown");
+  function refreshActivityProfileOptions(sport) {
+    if (!profileDropdown) return;
+    const profiles = ACTIVITY_PROFILES.filter((profile) => profile.sport === sport);
+    if (!profiles.some((profile) => profile.id === AppState.settings.profileId)) {
+      AppState.settings.profileId = profiles[0]?.id || "";
+    }
+    profileDropdown.innerHTML = profiles.map((profile) => {
+      const label = AppState.lang === "id" ? profile.nameId : profile.nameEn;
+      return `<option value="${profile.id}">${label}</option>`;
+    }).join("");
+    profileDropdown.value = AppState.settings.profileId;
+    if (typeof CustomDropdownManager !== "undefined") CustomDropdownManager.refresh(profileDropdown);
+    const help = document.getElementById("profileImpactHelp");
+    if (help) {
+      help.textContent = AppState.lang === "id"
+        ? "Mengatur variasi kecepatan; target rata-rata terpisah."
+        : "Sets speed variation; average target is separate.";
+    }
+  }
+  refreshActivityProfileOptions(AppState.settings.sport);
   function updateSportUiParameters(sport) {
     const isCycling = sport === "CYCLING";
 
@@ -3860,22 +4169,23 @@ function initApp() {
     sportDropdown.addEventListener("change", (e) => {
       const sport = e.target.value;
       AppState.settings.sport = sport;
+      const curDev = DEVICE_PROFILES.find((device) => device.id === AppState.selectedDeviceId);
+      const supportsSport = Array.isArray(curDev?.supportedSports) && curDev.supportedSports.includes(sport);
       if (sport === "CYCLING") {
         AppState.settings.profileId = "ENDURANCE_RIDE";
-        AppState.deviceTypeFilter = "CYCLOCOMP";
-        const curDev = DEVICE_PROFILES.find((d) => d.id === AppState.selectedDeviceId);
-        if (!curDev || curDev.deviceType !== "CYCLOCOMP") {
+        AppState.deviceTypeFilter = "ALL";
+        if (!supportsSport) {
           AppState.selectedDeviceId = "garmin_edge_1040";
         }
       } else {
         AppState.settings.profileId = "STEADY_RUN";
         AppState.deviceTypeFilter = "SPORTWATCH";
-        const curDev = DEVICE_PROFILES.find((d) => d.id === AppState.selectedDeviceId);
-        if (!curDev || curDev.deviceType === "CYCLOCOMP") {
+        if (!supportsSport || curDev.deviceType !== "SPORTWATCH") {
           AppState.selectedDeviceId = "garmin_forerunner_265";
         }
       }
       HorizontalRuler.renderRuler(sport);
+      refreshActivityProfileOptions(sport);
       updateSportUiParameters(sport);
       populateDeviceDropdowns();
       executeFullSimulation();
@@ -3884,11 +4194,11 @@ function initApp() {
   }
 
   // Athlete Profile Dropdown
-  const profileDropdown = document.getElementById("athleteProfileDropdown");
   if (profileDropdown) {
     profileDropdown.addEventListener("change", (e) => {
       AppState.settings.profileId = e.target.value;
       executeFullSimulation();
+      updateTicketSummary();
     });
   }
 
@@ -3915,6 +4225,8 @@ function initApp() {
   if (toggleStops) toggleStops.addEventListener("change", updateManualStopsState);
   if (countSelect) countSelect.addEventListener("change", updateManualStopsState);
   if (durSelect) durSelect.addEventListener("change", updateManualStopsState);
+  const stopLocationInputs = document.getElementById("stopLocationInputs");
+  if (stopLocationInputs) stopLocationInputs.addEventListener("input", updateManualStopsState);
 
   // 6. Max Speed & Best Pace Controls
   const maxSpdCheck = document.getElementById("enableMaxSpeedCheck");
@@ -3923,6 +4235,11 @@ function initApp() {
   if (maxSpdCheck) {
     maxSpdCheck.addEventListener("change", (e) => {
       AppState.settings.enableMaxSpeed = e.target.checked;
+      if (maxSpdSlider) {
+        maxSpdSlider.disabled = !e.target.checked;
+        maxSpdSlider.style.display = e.target.checked ? "" : "none";
+      }
+      if (maxSpdLabel) maxSpdLabel.style.display = e.target.checked ? "" : "none";
       executeFullSimulation();
       updateTicketSummary();
     });
@@ -3943,6 +4260,11 @@ function initApp() {
   if (bestPaceCheck) {
     bestPaceCheck.addEventListener("change", (e) => {
       AppState.settings.enableBestPace = e.target.checked;
+      if (bestPaceSlider) {
+        bestPaceSlider.disabled = !e.target.checked;
+        bestPaceSlider.style.display = e.target.checked ? "" : "none";
+      }
+      if (bestPaceLabel) bestPaceLabel.style.display = e.target.checked ? "" : "none";
       executeFullSimulation();
       updateTicketSummary();
     });
@@ -4087,6 +4409,7 @@ function initApp() {
       if (AppState.simulationResult) {
         const dev = DEVICE_PROFILES.find((x) => x.id === AppState.selectedDeviceId) || DEVICE_PROFILES[0];
         AppState.fitBytes = FitBinaryCodec.generateFitBytes(AppState.simulationResult, dev);
+        AppState.fitReport = FitBinaryCodec.validateFitBytes(AppState.fitBytes, AppState.simulationResult, dev);
       }
     });
   }
@@ -4096,9 +4419,19 @@ function initApp() {
   if (downloadBtn) {
     downloadBtn.addEventListener("click", downloadSelectedExportFile);
   }
+  const exportFormatDropdown = document.getElementById("exportFormatDropdown");
+  if (exportFormatDropdown) {
+    exportFormatDropdown.addEventListener("change", () => {
+      if (BookFlow.currentPage === BookFlow.totalPages) {
+        const label = document.getElementById("bottomForwardText");
+        if (label) label.textContent = `Unduh Berkas .${exportFormatDropdown.value}`;
+      }
+    });
+  }
 
   // Initialize Horizontal Ruler
   HorizontalRuler.init();
+  syncOptionalFeatureControls();
   updateManualStopsState();
   updateSportUiParameters(AppState.settings.sport);
   populateDeviceDropdowns();
@@ -4133,6 +4466,16 @@ function updateAutoActivityTitle() {
 }
 
 function loadGpxFile(file) {
+  if (!file) return;
+  RouteBuilderEngine.importedTrackReady = false;
+  const statusEl = document.getElementById("routeStatusBadge");
+  if (!/\.gpx$/i.test(file.name) && file.type && !/gpx|xml/i.test(file.type)) {
+    RouteBuilderEngine.importedTrackReady = false;
+    if (statusEl) { statusEl.textContent = "FORMAT SALAH"; statusEl.className = "status-pill pill-amber"; }
+    RouteBuilderEngine.setStatus("Choose a .gpx file.", "Pilih berkas .gpx.");
+    return;
+  }
+  RouteBuilderEngine.setStatus("Reading GPX file…", "Membaca berkas GPX…");
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
@@ -4140,19 +4483,34 @@ function loadGpxFile(file) {
       const baseName = file.name.replace(/\.gpx$/i, "");
       const parsed = RouteProcessor.parseGpxXml(xml, baseName);
       const processed = RouteProcessor.process(parsed, false);
+      if (!processed?.points || processed.points.length < 2) throw new Error("Berkas harus berisi minimal dua titik rute.");
+      RouteBuilderEngine.importedTrackReady = true;
       setLoadedTrack(processed);
+      RouteBuilderEngine.setStatus(`GPX siap: ${(processed.totalDistanceMeters / 1000).toFixed(2)} km.`, `GPX siap: ${(processed.totalDistanceMeters / 1000).toFixed(2)} km.`);
+      const hint = document.getElementById("routePreviewHint");
+      if (hint) hint.textContent = `GPX • ${file.name}`;
     } catch (err) {
-      alert(`Failed to parse GPX file: ${err.message}`);
+      RouteBuilderEngine.importedTrackReady = false;
+      if (statusEl) { statusEl.textContent = "GPX TIDAK VALID"; statusEl.className = "status-pill pill-amber"; }
+      RouteBuilderEngine.setStatus(`GPX gagal dibaca: ${err.message}`, `GPX gagal dibaca: ${err.message}`);
     }
+  };
+  reader.onerror = () => {
+    RouteBuilderEngine.importedTrackReady = false;
+    RouteBuilderEngine.setStatus("Could not read this file. Try selecting it again.", "Berkas tidak dapat dibaca. Coba pilih ulang.");
   };
   reader.readAsText(file);
 }
 
 function setLoadedTrack(track) {
+  if (!track?.points || track.points.length < 2) return;
   AppState.currentTrack = track;
+  const stopCount = parseInt(document.getElementById("stopsCountDropdown")?.value || "2", 10);
+  AppState.settings.manualStopPositionsKm = syncStopLocationInputs(stopCount, track.totalDistanceMeters / 1000);
   AppState.intelligence = RouteIntelligenceEngine.analyze(track);
   AppState.cursorIndex = 0;
-  document.getElementById("routeStatusBadge").textContent = "TERSEDIA";
+  const statusBadge = document.getElementById("routeStatusBadge");
+  if (statusBadge) { statusBadge.textContent = "TERSEDIA"; statusBadge.className = "status-pill pill-green"; }
   executeFullSimulation();
   renderRouteAndIntelligence();
   if (typeof updateTicketSummary === "function") updateTicketSummary();
@@ -4290,6 +4648,7 @@ const RouteBuilderEngine = {
   routingMode: "ROAD_OSRM",
   isRoutingBusy: false,
   builtTrack: null,
+  importedTrackReady: false,
 
   updateCursorMarker(index) {
     if (!this.map) return;
@@ -4491,7 +4850,8 @@ const RouteBuilderEngine = {
       }).addTo(this.map);
     }
 
-    document.getElementById("builderWpCount").textContent = String(this.waypoints.length);
+    const waypointCount = document.getElementById("builderWpCount");
+    if (waypointCount) waypointCount.textContent = String(this.waypoints.length);
   },
 
   getAllRoutedPoints() {
@@ -4619,6 +4979,9 @@ const RouteBuilderEngine = {
     try {
       const newWp = { lat, lon, ele: null };
       this.waypoints.push(newWp);
+      // Invalidate the previous track while the new segment is being routed so
+      // Apply can never reuse an older route if this request fails.
+      this.builtTrack = null;
 
       if (this.waypoints.length === 1) {
         this.refreshMarkersAndPolyline();
@@ -4692,6 +5055,8 @@ const RouteBuilderEngine = {
 
     this.builtTrack = processed;
     this.updateTelemetryDisplay(processed);
+    const previewHint = document.getElementById("routePreviewHint");
+    if (previewHint) previewHint.textContent = `Peta • ${processed.points.length} titik`;
 
     this.setStatus(
       `Route ready: ${(processed.totalDistanceMeters / 1000.0).toFixed(2)} km (+${Math.round(processed.elevationGainMeters)}m climb, ${processed.points.length} 3D trackpoints). Click more points or apply below.`,
@@ -5093,13 +5458,20 @@ const PreviewLeafletMaps = {
         routeLine: null,
         startMarker: null,
         endMarker: null,
-        cursorMarker: null
+        cursorMarker: null,
+        stopMarkers: [],
+        stopMarkersKey: null
       };
       this.instances[containerId] = state;
     }
 
     const pts = track.points;
-    const newTrackKey = `${track.name}_${pts.length}_${pts[0].latitude.toFixed(5)}_${pts[pts.length - 1].latitude.toFixed(5)}`;
+    let routeSignature = 2166136261;
+    pts.forEach((point) => {
+      routeSignature = Math.imul(routeSignature ^ Math.round(point.latitude * 100000), 16777619);
+      routeSignature = Math.imul(routeSignature ^ Math.round(point.longitude * 100000), 16777619);
+    });
+    const newTrackKey = `${track.name}_${pts.length}_${routeSignature >>> 0}`;
 
     // Rebuild route polyline & bounds only when track changes
     if (state.trackKey !== newTrackKey) {
@@ -5145,6 +5517,8 @@ const PreviewLeafletMaps = {
       }, 60);
     }
 
+    this.updateStopMarkers(state, containerId, track);
+
     // Update Synchronized Cursor Marker Position
     const safeIdx = Math.max(0, Math.min(pts.length - 1, cursorIdx || 0));
     const curPt = pts[safeIdx];
@@ -5163,6 +5537,69 @@ const PreviewLeafletMaps = {
     } else {
       state.cursorMarker.setLatLng([curPt.latitude, curPt.longitude]);
     }
+  },
+
+  updateStopMarkers(state, containerId, track) {
+    if (!["routeOverviewLeafletMap", "stopLocationLeafletMap"].includes(containerId) || !state?.map || !track?.points?.length) return;
+
+    const settings = AppState.settings;
+    const count = settings.manualStopsEnabled ? Math.max(0, settings.manualStopsCount || 0) : 0;
+    const totalKm = track.totalDistanceMeters / 1000;
+    const positions = count > 0 && Array.isArray(settings.manualStopPositionsKm)
+      ? settings.manualStopPositionsKm.slice(0, count).map((km) => Math.max(0, Math.min(totalKm, Number(km))))
+      : [];
+    const lastPoint = track.points[track.points.length - 1];
+    const trackKey = state.trackKey || `${track.name}_${track.points.length}_${track.points[0].latitude.toFixed(5)}_${lastPoint.latitude.toFixed(5)}_${lastPoint.longitude.toFixed(5)}`;
+    const markerKey = `${trackKey}:${positions.map((km) => Number.isFinite(km) ? km.toFixed(2) : "").join(",")}`;
+    if (state.stopMarkersKey === markerKey) return;
+
+    state.stopMarkers.forEach((marker) => state.map.removeLayer(marker));
+    state.stopMarkers = [];
+    state.stopMarkersKey = markerKey;
+
+    positions.forEach((km, index) => {
+      if (!Number.isFinite(km)) return;
+      const targetMeters = km * 1000;
+      let low = 0;
+      let high = track.points.length - 1;
+      while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        if (track.points[middle].distanceFromStartMeters < targetMeters) low = middle + 1;
+        else high = middle;
+      }
+      const after = track.points[low];
+      const before = track.points[Math.max(0, low - 1)];
+      const span = after.distanceFromStartMeters - before.distanceFromStartMeters;
+      const fraction = span > 0 ? Math.max(0, Math.min(1, (targetMeters - before.distanceFromStartMeters) / span)) : 0;
+      const lat = before.latitude + (after.latitude - before.latitude) * fraction;
+      const lng = before.longitude + (after.longitude - before.longitude) * fraction;
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="route-stop-map-pin" aria-label="Jeda ${index + 1}">${index + 1}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      const marker = L.marker([lat, lng], { icon, zIndexOffset: 700, draggable: true }).addTo(state.map);
+      marker.bindTooltip(`Jeda ${index + 1} · ${km.toFixed(1)} km`, { direction: "top", offset: [0, -12] });
+      marker.on("dragend", () => {
+        const movedTo = marker.getLatLng();
+        let nearestPoint = track.points[0];
+        let nearestDistance = Infinity;
+        track.points.forEach((point) => {
+          const distance = GeoMath.haversineDistanceMeters(movedTo.lat, movedTo.lng, point.latitude, point.longitude);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestPoint = point;
+          }
+        });
+        const input = document.querySelector(`#stopLocationInputs input[data-stop-index="${index}"]`);
+        if (input) {
+          input.value = (nearestPoint.distanceFromStartMeters / 1000).toFixed(1);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+      state.stopMarkers.push(marker);
+    });
   },
 
   invalidateAll() {
