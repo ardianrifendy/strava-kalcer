@@ -1024,6 +1024,33 @@ const RouteProcessor = {
   }
 };
 
+const PRESET_ROUTE_GENERATORS = Object.freeze({
+  DAGO: () => RouteProcessor.generateSampleDagoPakarRoute(),
+  GBK: () => RouteProcessor.generateSampleGbkRoute(),
+  SUDIRMAN: () => RouteProcessor.generateSampleSudirmanRoute(),
+  PIK: () => RouteProcessor.generateSamplePikRoute()
+});
+
+function createPresetRoute(presetId) {
+  return (PRESET_ROUTE_GENERATORS[presetId] || PRESET_ROUTE_GENERATORS.DAGO)();
+}
+
+function refreshPresetRouteLabels() {
+  const select = document.getElementById("popularRouteDropdown");
+  if (!select) return;
+
+  const elevationLabel = AppState.lang === "id" ? "Elevasi" : "Elevation";
+  Array.from(select.options).forEach((option) => {
+    const generateRoute = PRESET_ROUTE_GENERATORS[option.value];
+    if (!generateRoute) return;
+
+    const route = generateRoute();
+    const baseLabel = option.dataset.baseLabel || option.textContent.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    option.dataset.baseLabel = baseLabel;
+    option.textContent = `${baseLabel} (${(route.totalDistanceMeters / 1000).toFixed(2)} km • ${elevationLabel} +${Math.round(route.elevationGainMeters)}m)`;
+  });
+}
+
 /* ----------------------------------------------------------------------------
    5. ROUTE INTELLIGENCE ENGINE (TERRAIN BREAKDOWN, CLIMBS & DOWNHILL SCORING)
    ---------------------------------------------------------------------------- */
@@ -2107,11 +2134,24 @@ function formatDuration(totalSeconds) {
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 }
 
+function getJakartaDateParts(epochMillis) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date(epochMillis));
+  return Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+}
+
 /* ----------------------------------------------------------------------------
    8. APPLICATION STATE, CANVAS RENDERERS & UI CONTROLLER
    ---------------------------------------------------------------------------- */
 const AppState = {
-  lang: localStorage.getItem("sk_lang") || "en",
+  lang: localStorage.getItem("sk_lang") || "id",
   theme: localStorage.getItem("sk_theme") || "light",
   guideHidden: localStorage.getItem("sk_guide_hidden") === "true",
   activeTab: "tab-route",
@@ -2382,6 +2422,10 @@ function applyLanguageAndTheme() {
 
   document.getElementById("langEnBtn").classList.toggle("active", AppState.lang === "en");
   document.getElementById("langIdBtn").classList.toggle("active", AppState.lang === "id");
+  const langSwitch = document.getElementById("langSwitchBtn");
+  const langCurrentText = document.getElementById("langCurrentText");
+  if (langCurrentText) langCurrentText.textContent = AppState.lang.toUpperCase();
+  if (langSwitch) langSwitch.title = AppState.lang === "id" ? "Ubah bahasa" : "Change language";
 
   const dict = I18N[AppState.lang] || I18N.en;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -2410,6 +2454,7 @@ function applyLanguageAndTheme() {
   renderSimulationPreview();
   renderDeviceAndFitExport();
   renderDiagnosticsTab();
+  refreshPresetRouteLabels();
   if (typeof updateTicketSummary === "function") updateTicketSummary();
   if (typeof updateSelectedDeviceCard === "function") updateSelectedDeviceCard();
   if (typeof CustomDropdownManager !== "undefined") CustomDropdownManager.refreshAll();
@@ -2647,8 +2692,11 @@ function renderSimulationPreview() {
   if (ticketGain) ticketGain.textContent = Math.round(track.elevationGainMeters).toString();
   if (ticketDateTime) {
     const date = new Date(res.settings.startEpochMillis);
-    const dateLabel = date.toLocaleDateString(isId ? "id-ID" : "en-US", { weekday: "short", day: "numeric", month: "short" });
-    const timeLabel = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")} WIB`;
+    const dateLabel = date.toLocaleDateString(isId ? "id-ID" : "en-US", {
+      weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Jakarta"
+    });
+    const jakartaTime = getJakartaDateParts(res.settings.startEpochMillis);
+    const timeLabel = `${jakartaTime.hour}:${jakartaTime.minute} WIB`;
     ticketDateTime.textContent = `${dateLabel}, ${timeLabel}`;
   }
   const feasBadge = document.getElementById("feasibilityBadge");
@@ -3867,14 +3915,11 @@ function downloadSelectedExportFile() {
 
 function initApp() {
   // Initialize default date & time inputs
-  const startDt = new Date(AppState.settings.startEpochMillis);
-  const yyyy = startDt.getFullYear();
-  const mm = String(startDt.getMonth() + 1).padStart(2, "0");
-  const dd = String(startDt.getDate()).padStart(2, "0");
+  const startDt = getJakartaDateParts(AppState.settings.startEpochMillis);
   const dateInput = document.getElementById("activityDateInput");
   const timeInput = document.getElementById("activityTimeInput");
-  if (dateInput) dateInput.value = `${yyyy}-${mm}-${dd}`;
-  if (timeInput) timeInput.value = `${String(startDt.getHours()).padStart(2, "0")}:${String(startDt.getMinutes()).padStart(2, "0")}`;
+  if (dateInput) dateInput.value = `${startDt.year}-${startDt.month}-${startDt.day}`;
+  if (timeInput) timeInput.value = `${startDt.hour}:${startDt.minute}`;
 
   // 1. Book Wizard Navigation
   const startBtn = document.getElementById("startWizardBtn");
@@ -3898,8 +3943,6 @@ function initApp() {
     langSwitch.addEventListener("click", () => {
       AppState.lang = AppState.lang === "id" ? "en" : "id";
       localStorage.setItem("sk_lang", AppState.lang);
-      const textEl = document.getElementById("langCurrentText");
-      if (textEl) textEl.textContent = AppState.lang.toUpperCase();
       applyLanguageAndTheme();
       refreshActivityProfileOptions(AppState.settings.sport);
     });
@@ -3924,7 +3967,7 @@ function initApp() {
     const hiddenSelect = document.getElementById("routeSourceDropdown");
     if (hiddenSelect) hiddenSelect.value = mode;
     const previewHint = document.getElementById("routePreviewHint");
-    if (previewHint) previewHint.textContent = mode === "PRESET" ? "Rute populer" : mode === "IMPORT" ? "Unggah GPX untuk melihat pratinjau" : "Klik minimal dua titik pada peta";
+    if (previewHint) previewHint.textContent = mode === "PRESET" ? "Rute populer" : mode === "IMPORT" ? "Unggah GPX untuk mengganti rute aktif" : "Tambahkan dua titik untuk membuat rute";
 
     const panelPreset = document.getElementById("panelSourcePreset");
     const panelImport = document.getElementById("panelSourceImport");
@@ -3969,11 +4012,7 @@ function initApp() {
     loadPresetBtn.addEventListener("click", () => {
       const presetSelect = document.getElementById("popularRouteDropdown");
       const choice = presetSelect ? presetSelect.value : "DAGO";
-      let track;
-      if (choice === "GBK") track = RouteProcessor.generateSampleGbkRoute();
-      else if (choice === "SUDIRMAN") track = RouteProcessor.generateSampleSudirmanRoute();
-      else if (choice === "PIK") track = RouteProcessor.generateSamplePikRoute();
-      else track = RouteProcessor.generateSampleDagoPakarRoute();
+      const track = createPresetRoute(choice);
       setLoadedTrack(track);
       const previewHint = document.getElementById("routePreviewHint");
       if (previewHint) previewHint.textContent = `Preset • ${track.name}`;
@@ -4207,7 +4246,7 @@ function initApp() {
     const dStr = dateInput ? dateInput.value : "";
     const tStr = timeInput ? timeInput.value : "";
     if (dStr && tStr) {
-      const parsed = new Date(`${dStr}T${tStr}:00`);
+      const parsed = new Date(`${dStr}T${tStr}:00+07:00`);
       if (!Number.isNaN(parsed.getTime())) {
         AppState.settings.startEpochMillis = parsed.getTime();
         executeFullSimulation();
@@ -4452,7 +4491,7 @@ function updateAutoActivityTitle() {
   const titleInput = document.getElementById("activityTitleInput");
   if (!titleInput) return;
   if (defaultTitles.has(titleInput.value.trim()) || !titleInput.value.trim()) {
-    const hr = new Date(AppState.settings.startEpochMillis).getHours();
+    const hr = Number(getJakartaDateParts(AppState.settings.startEpochMillis).hour);
     let tod = "Night";
     if (hr >= 4 && hr <= 11) tod = "Morning";
     else if (hr >= 12 && hr <= 14) tod = "Lunch";
