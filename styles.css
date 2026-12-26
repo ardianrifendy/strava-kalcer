@@ -2331,6 +2331,23 @@ body:has(#book-page-1.active) #glassBottomBar,
   box-shadow: 0 2px 6px rgba(0,0,0,0.35);
 }
 
+.sync-cursor-tooltip {
+  background: #FC4C02;
+  border: 2px solid #FFFFFF;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+
+.sync-cursor-tooltip.leaflet-tooltip-top::before {
+  border-top-color: #FC4C02;
+}
+
 /* Responsive layout refinements for compact phones and split-screen windows. */
 @media (max-width: 560px) {
   .toggle-row {

@@ -5562,19 +5562,26 @@ const PreviewLeafletMaps = {
     const safeIdx = Math.max(0, Math.min(pts.length - 1, cursorIdx || 0));
     const curPt = pts[safeIdx];
     const cursorIcon = L.divIcon({
-      className: "",
-      html: `<div class="sync-cursor-dot"></div>`,
-      iconSize: [16, 16],
-      iconAnchor: [8, 8]
+      className: "route-cursor-pin",
+      html: `<div class="route-cursor-pulse"></div><div class="route-cursor-dot"></div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
     });
+    const cursorKmLabel = `${(curPt.distanceFromStartMeters / 1000).toFixed(2)} km`;
 
     if (!state.cursorMarker) {
       state.cursorMarker = L.marker([curPt.latitude, curPt.longitude], {
         icon: cursorIcon,
         zIndexOffset: 1000
-      }).addTo(state.map);
+      }).addTo(state.map).bindTooltip(cursorKmLabel, {
+        permanent: true,
+        direction: "top",
+        offset: [0, -9],
+        className: "sync-cursor-tooltip"
+      });
     } else {
       state.cursorMarker.setLatLng([curPt.latitude, curPt.longitude]);
+      state.cursorMarker.setTooltipContent(cursorKmLabel);
     }
   },
 
