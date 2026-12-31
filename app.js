@@ -4144,7 +4144,7 @@ function initApp() {
     const panelImport = document.getElementById("panelSourceImport");
     const panelGoogle = document.getElementById("panelSourceGoogle");
     const panelMap = document.getElementById("panelSourceMap");
-    if (panelPreset) panelPreset.style.display = mode === "PRESET" ? "block" : "none";
+    if (panelPreset) panelPreset.style.display = "none";
     if (panelImport) panelImport.style.display = mode === "IMPORT" ? "block" : "none";
     if (panelGoogle) panelGoogle.style.display = mode === "GOOGLE" ? "block" : "none";
     if (mode === "GOOGLE" && !RouteBuilderEngine.googleMapsTrackReady) {
@@ -4169,7 +4169,7 @@ function initApp() {
     }
   }
 
-  const segButtons = document.querySelectorAll("#routeSourceSegmented .segmented-item");
+  const segButtons = document.querySelectorAll("#routeSourceSegmented .segmented-item:not(#segRoutePresetBtn)");
   segButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const mode = btn.getAttribute("data-source");
