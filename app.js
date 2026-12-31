@@ -4673,9 +4673,18 @@ function initApp() {
   populateDeviceDropdowns();
   CustomDropdownManager.initAll();
 
-  // Load Initial Track
+  // Temporary internal sample keeps downstream UI initialized; do not present it as the user's active route.
   const initialTrack = RouteProcessor.generateSampleDagoPakarRoute();
   setLoadedTrack(initialTrack);
+  const activeTrackName = document.getElementById("activeTrackName");
+  if (activeTrackName) activeTrackName.textContent = "Belum ada GPX yang dimuat";
+  const routeStatusBadge = document.getElementById("routeStatusBadge");
+  if (routeStatusBadge) {
+    routeStatusBadge.textContent = "MENUNGGU GPX";
+    routeStatusBadge.className = "status-pill pill-amber";
+  }
+  const routeMetrics = document.querySelector("#activeRouteCard .metrics-grid-apple");
+  if (routeMetrics) routeMetrics.style.display = "none";
   updateTicketSummary();
   applyLanguageAndTheme();
 }
@@ -4944,6 +4953,8 @@ async function importGoogleMapsRoute() {
 function setLoadedTrack(track) {
   if (!track?.points || track.points.length < 2) return;
   AppState.currentTrack = track;
+  const routeMetrics = document.querySelector("#activeRouteCard .metrics-grid-apple");
+  if (routeMetrics) routeMetrics.style.display = "";
   const stopCount = parseInt(document.getElementById("stopsCountDropdown")?.value || "2", 10);
   AppState.settings.manualStopPositionsKm = syncStopLocationInputs(stopCount, track.totalDistanceMeters / 1000);
   AppState.intelligence = RouteIntelligenceEngine.analyze(track);
