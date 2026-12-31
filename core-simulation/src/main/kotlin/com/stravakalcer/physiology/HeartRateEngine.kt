@@ -36,22 +36,25 @@ object HeartRateEngine {
         val maxHr = hrConfig.maxHr.toDouble()
         val hrReserve = maxHr - restingHr
 
-        // Base steady-state HR baseline derived from profile effort
-        val steadyEffortHr = restingHr + hrReserve * profileParams.targetHrPercentage
-        var currentHr = steadyEffortHr * 0.90 // Start warmed up slightly below steady
+        // Cold start: the first record is captured before meaningful exercise response.
+        var currentHr = restingHr
 
         val baseSpeedForSport = if (sport == SportType.CYCLING) 7.5 else 3.0 // ~27 km/h cycling, ~5:33 min/km running
 
         for (i in 0 until n) {
-            val dt = timeDeltasSec[i].coerceIn(0.5, 30.0)
+            if (i == 0) {
+                result[i] = restingHr.toInt()
+                continue
+            }
+            val dt = timeDeltasSec[i].coerceAtLeast(0.5)
             val stopped = isStopped[i]
             val speed = speedsMps[i]
             val grad = gradients[i]
 
             val targetHr: Double
             if (stopped) {
-                // Recovery towards resting + warm delta
-                targetHr = restingHr + hrReserve * 0.25
+                // A stop is recovery, not a new exercise stimulus.
+                targetHr = restingHr
             } else {
                 // Effort calculation combining speed ratio and gradient impact
                 val speedRatio = (speed / baseSpeedForSport).coerceIn(0.5, 2.0)
@@ -69,10 +72,12 @@ object HeartRateEngine {
 
             // Asymmetric physiological time constants:
             // Raising HR takes ~10-15s (faster), Recovery takes ~25-40s (slower)
-            val tau = if (targetHr >= currentHr) {
-                hrConfig.lagTimeSeconds // e.g. 12s
-            } else {
-                hrConfig.lagTimeSeconds * 2.2 / hrConfig.recoveryRate // e.g. ~26s
+            val tau = when {
+                stopped -> 45.0
+                targetHr >= currentHr && currentHr <= restingHr + 5.0 ->
+                    max(30.0, hrConfig.lagTimeSeconds * 2.5) // cold-start cardiovascular ramp
+                targetHr >= currentHr -> hrConfig.lagTimeSeconds
+                else -> hrConfig.lagTimeSeconds * 2.2 / hrConfig.recoveryRate
             }
 
             // Exponential smoothing step: current = target + (current - target) * exp(-dt / tau)
