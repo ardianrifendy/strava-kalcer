@@ -2607,7 +2607,16 @@ function switchTab(tabId) {
 function renderRouteAndIntelligence() {
   const track = AppState.currentTrack;
   const intel = AppState.intelligence;
-  if (!track) return;
+  if (!track) {
+    const map = document.getElementById("routeOverviewLeafletMap");
+    if (map) map.replaceChildren();
+    const canvas = document.getElementById("routeOverviewEleCanvas");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    return;
+  }
 
   document.getElementById("activeTrackName").textContent = track.name;
   document.getElementById("routeDistVal").textContent = (track.totalDistanceMeters / 1000.0).toFixed(2);
@@ -4673,9 +4682,14 @@ function initApp() {
   populateDeviceDropdowns();
   CustomDropdownManager.initAll();
 
-  // Temporary internal sample keeps downstream UI initialized; do not present it as the user's active route.
-  const initialTrack = RouteProcessor.generateSampleDagoPakarRoute();
-  setLoadedTrack(initialTrack);
+  // No preset or demo route is active on startup. The user must import GPX or create a route.
+  AppState.currentTrack = null;
+  AppState.intelligence = null;
+  AppState.simulationResult = null;
+  AppState.fitBytes = null;
+
+  const activeRouteCard = document.getElementById("activeRouteCard");
+  if (activeRouteCard) activeRouteCard.classList.add("route-empty-state");
   const activeTrackName = document.getElementById("activeTrackName");
   if (activeTrackName) activeTrackName.textContent = "Belum ada GPX yang dimuat";
   const routeStatusBadge = document.getElementById("routeStatusBadge");
@@ -4683,8 +4697,17 @@ function initApp() {
     routeStatusBadge.textContent = "MENUNGGU GPX";
     routeStatusBadge.className = "status-pill pill-amber";
   }
-  const routeMetrics = document.querySelector("#activeRouteCard .metrics-grid-apple");
-  if (routeMetrics) routeMetrics.style.display = "none";
+  [
+    ".metrics-grid-apple",
+    ".route-preview-block",
+    ".elevation-curve-container",
+    ".route-aux-meta"
+  ].forEach((selector) => {
+    const element = document.querySelector("#activeRouteCard " + selector);
+    if (element) element.style.display = "none";
+  });
+  const routePreviewHint = document.getElementById("routePreviewHint");
+  if (routePreviewHint) routePreviewHint.textContent = "Impor GPX atau buat rute untuk menampilkan peta";
   updateTicketSummary();
   applyLanguageAndTheme();
 }
@@ -4953,8 +4976,17 @@ async function importGoogleMapsRoute() {
 function setLoadedTrack(track) {
   if (!track?.points || track.points.length < 2) return;
   AppState.currentTrack = track;
-  const routeMetrics = document.querySelector("#activeRouteCard .metrics-grid-apple");
-  if (routeMetrics) routeMetrics.style.display = "";
+  const activeRouteCard = document.getElementById("activeRouteCard");
+  if (activeRouteCard) activeRouteCard.classList.remove("route-empty-state");
+  [
+    ".metrics-grid-apple",
+    ".route-preview-block",
+    ".elevation-curve-container",
+    ".route-aux-meta"
+  ].forEach((selector) => {
+    const element = document.querySelector("#activeRouteCard " + selector);
+    if (element) element.style.display = "";
+  });
   const stopCount = parseInt(document.getElementById("stopsCountDropdown")?.value || "2", 10);
   AppState.settings.manualStopPositionsKm = syncStopLocationInputs(stopCount, track.totalDistanceMeters / 1000);
   AppState.intelligence = RouteIntelligenceEngine.analyze(track);
