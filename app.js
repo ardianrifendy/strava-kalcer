@@ -4266,9 +4266,6 @@ function initApp() {
     sportDropdown.value = AppState.settings.sport;
     sportDropdown.addEventListener("change", renderJavaPopularRouteCatalog);
   }
-  document.getElementById("popularRouteCategoryDropdown")?.addEventListener("change", renderJavaPopularRouteCatalog);
-  document.getElementById("popularRouteDropdown")?.addEventListener("change", renderJavaPopularRouteCatalog);
-  renderJavaPopularRouteCatalog();
   const profileDropdown = document.getElementById("athleteProfileDropdown");
   function refreshActivityProfileOptions(sport) {
     if (!profileDropdown) return;
@@ -4290,6 +4287,9 @@ function initApp() {
     }
   }
   refreshActivityProfileOptions(AppState.settings.sport);
+  document.getElementById("popularRouteCategoryDropdown")?.addEventListener("change", renderJavaPopularRouteCatalog);
+  document.getElementById("popularRouteDropdown")?.addEventListener("change", renderJavaPopularRouteCatalog);
+  renderJavaPopularRouteCatalog();
   function updateSportUiParameters(sport) {
     const isCycling = sport === "CYCLING";
 
