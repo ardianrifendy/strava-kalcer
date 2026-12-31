@@ -236,11 +236,13 @@ public struct HeartRateConfig: Codable {
     public var enabled: Bool
     public var baseHr: Int
     public var maxHr: Int
+    public var restingHr: Int
     
-    public init(enabled: Bool = true, baseHr: Int = 135, maxHr: Int = 182) {
+    public init(enabled: Bool = true, baseHr: Int = 135, maxHr: Int = 182, restingHr: Int = 60) {
         self.enabled = enabled
         self.baseHr = baseHr
         self.maxHr = maxHr
+        self.restingHr = restingHr
     }
 }
 
