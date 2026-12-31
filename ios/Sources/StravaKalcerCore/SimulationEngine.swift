@@ -205,7 +205,7 @@ public struct TargetSolver {
         return SolverResult(
             solvedSpeedsMps: finalSpeeds,
             achievedAvgKmh: achievedKmh,
-            targetFeasible: bestDiff <= 0.07, // approximately 0.25 km/h moving-average tolerance
+            targetFeasible: bestDiff <= 0.07 && targetSpeedMps <= peakSpeedMps + 0.003, // ~0.25 km/h tolerance; average may not exceed peak ceiling
             iterations: iter
         )
     }
