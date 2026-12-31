@@ -2,13 +2,26 @@ import Foundation
 import SwiftUI
 
 public enum AppTheme: String, CaseIterable, Identifiable {
+    case system = "System"
     case dark = "Dark Mode"
     case light = "Light Mode"
-    
+
     public var id: String { rawValue }
-    
+
     public var isDark: Bool {
-        self == .dark
+        switch self {
+        case .dark: return true
+        case .light: return false
+        case .system: return UITraitCollection.current.userInterfaceStyle == .dark
+        }
+    }
+
+    public var preferredColorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .dark: return .dark
+        case .light: return .light
+        }
     }
 }
 
