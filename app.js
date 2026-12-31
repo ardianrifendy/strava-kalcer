@@ -1196,11 +1196,11 @@ const SimulationEngine = {
     if (sport === "CYCLING") {
       if (g >= 0) {
         const penalty = Math.pow(g, 1.25) * 1.65 * profile.climbSensitivity;
-        return Math.max(6.5, baseFlatSpeedKmh - penalty);
+        return Math.max(5.0, baseFlatSpeedKmh - penalty);
       } else {
         const absG = Math.abs(g);
         const boost = Math.min(26.0, Math.pow(absG, 1.12) * 2.35 * profile.descentSensitivity);
-        return Math.min(76.0, baseFlatSpeedKmh + boost);
+        return Math.min(95.0, baseFlatSpeedKmh + boost);
       }
     } else {
       // Running GAP (Grade Adjusted Pace) physics
@@ -1264,87 +1264,127 @@ const SimulationEngine = {
       noiseWaves[i] = (w1 + w2 + w3) * profile.noiseFactor;
     }
 
-    // 18-iteration root-finding solver to converge on exact requested moving average speed
-    let flatBaseCandidate = targetAvgKmh;
-    const minSpeedBound = isCycling ? 6.0 : 3.8;
-    const maxSpeedBound = isCycling ? 78.0 : 25.5;
-    let achievedAvgKmh = targetAvgKmh;
-    const solverIterations = 18;
+    // Solve average speed with a user-defined hard maximum-speed ceiling.
+    const minSpeedBound = isCycling ? 5.0 : 3.8;
+    const requestedMaxKmh = isCycling && settings.enableMaxSpeed && settings.desiredMaxSpeedKmh > 0
+      ? settings.desiredMaxSpeedKmh
+      : null;
+    const maxSpeedBound = isCycling ? (requestedMaxKmh ?? 95.0) : 25.5;
+    const speedCeiling = Math.max(minSpeedBound, maxSpeedBound);
+    const solverIterations = 40;
+    let selectedDownhill = null;
+    if (isCycling && requestedMaxKmh !== null &&
+        intelligence && Array.isArray(intelligence.downhillCandidates) &&
+        intelligence.downhillCandidates.length > 0) {
+      selectedDownhill = intelligence.downhillCandidates[0];
+    }
 
     const baselineSpeeds = new Float64Array(n);
     const profileAdjustedSpeeds = new Float64Array(n);
-    const finalSpeeds = new Float64Array(n);
+    let finalSpeeds = new Float64Array(n);
 
-    for (let iter = 0; iter < solverIterations; iter++) {
-      let totalTimeSec = 0.0;
+    const buildCandidateSpeeds = (flatBaseKmh, includeDiagnostics = false) => {
+      const speeds = new Float64Array(n);
       for (let i = 0; i < n; i++) {
-        const g = pts[i].smoothedGradient;
-        const baseSpd = this.computeTerrainBaselineSpeedKmh(settings.sport, flatBaseCandidate, g, profile);
-        const noisySpd = baseSpd * (1.0 + noiseWaves[i]);
-        const clamped = Math.max(minSpeedBound, Math.min(maxSpeedBound, noisySpd));
+        const gradient = pts[i].smoothedGradient;
+        const terrainBase = this.computeTerrainBaselineSpeedKmh(settings.sport, flatBaseKmh, gradient, profile);
+        const noisy = terrainBase * (1.0 + noiseWaves[i]);
+        speeds[i] = Math.max(minSpeedBound, Math.min(speedCeiling, noisy));
 
-        if (iter === solverIterations - 1) {
-          const neutralBase = this.computeTerrainBaselineSpeedKmh(settings.sport, targetAvgKmh, g, profile);
+        if (includeDiagnostics) {
+          const neutralBase = this.computeTerrainBaselineSpeedKmh(settings.sport, targetAvgKmh, gradient, profile);
           baselineSpeeds[i] = neutralBase;
-          profileAdjustedSpeeds[i] = Math.max(minSpeedBound, Math.min(maxSpeedBound, neutralBase * (1.0 + noiseWaves[i])));
-        }
-
-        finalSpeeds[i] = clamped;
-        if (i > 0 && pts[i].segmentDistanceMeters > 0) {
-          totalTimeSec += pts[i].segmentDistanceMeters / (clamped / 3.6);
+          profileAdjustedSpeeds[i] = Math.max(minSpeedBound, Math.min(speedCeiling, neutralBase * (1.0 + noiseWaves[i])));
         }
       }
 
-      achievedAvgKmh = totalTimeSec > 0 ? (track.totalDistanceMeters / totalTimeSec) * 3.6 : targetAvgKmh;
-      const ratio = targetAvgKmh / Math.max(1.0, achievedAvgKmh);
-      flatBaseCandidate = Math.max(minSpeedBound, Math.min(maxSpeedBound, flatBaseCandidate * (0.75 * ratio + 0.25)));
-    }
-
-    // Optional Downhill Max Speed / Best Surge Pace Injection
-    let selectedDownhill = null;
-    if (isCycling && settings.enableMaxSpeed && settings.desiredMaxSpeedKmh > 0) {
-      const desiredMax = settings.desiredMaxSpeedKmh;
-      if (intelligence && intelligence.downhillCandidates && intelligence.downhillCandidates.length > 0) {
-        selectedDownhill = intelligence.downhillCandidates[0];
-        const peakIdx = Math.floor((selectedDownhill.startIndex + selectedDownhill.endIndex) / 2);
-        const halfSpan = Math.max(4, Math.floor((selectedDownhill.endIndex - selectedDownhill.startIndex) / 2));
-        const peakSurge = Math.max(desiredMax, selectedDownhill.achievableMaxSpeedKmh);
-        for (let i = selectedDownhill.startIndex; i <= selectedDownhill.endIndex; i++) {
-          const distFromPeak = Math.abs(i - peakIdx) / halfSpan;
-          const bell = Math.max(0.0, Math.cos(distFromPeak * (Math.PI / 2)));
-          finalSpeeds[i] = Math.max(finalSpeeds[i], finalSpeeds[i] + (peakSurge - finalSpeeds[i]) * bell);
+      // The requested maximum is a ceiling. On a qualifying downhill, shape a
+      // smooth peak opportunity up to that ceiling; never use a route potential
+      // that exceeds the user's selected value.
+      if (isCycling && requestedMaxKmh !== null && selectedDownhill) {
+        const startIdx = Math.max(0, selectedDownhill.startIndex);
+        const endIdx = Math.min(n - 1, selectedDownhill.endIndex);
+        const peakIdx = Math.floor((startIdx + endIdx) / 2);
+        const halfSpan = Math.max(1, (endIdx - startIdx) / 2);
+        const attainablePeak = Math.min(requestedMaxKmh, selectedDownhill.achievableMaxSpeedKmh);
+        for (let i = startIdx; i <= endIdx; i++) {
+          const distanceRatio = Math.abs(i - peakIdx) / halfSpan;
+          const bell = Math.max(0.0, Math.cos(distanceRatio * (Math.PI / 2)));
+          const surged = speeds[i] + (attainablePeak - speeds[i]) * bell;
+          speeds[i] = Math.max(minSpeedBound, Math.min(speedCeiling, surged));
         }
-      } else {
-        // Surge on fastest existing section if no steep downhill exists
-        let fastestIdx = Math.floor(n * 0.65);
-        for (let i = 1; i < n; i++) {
-          if (finalSpeeds[i] > finalSpeeds[fastestIdx]) fastestIdx = i;
-        }
-        const peakSurge = Math.max(finalSpeeds[fastestIdx], desiredMax);
-        for (let i = Math.max(0, fastestIdx - 6); i <= Math.min(n - 1, fastestIdx + 6); i++) {
-          const bell = Math.cos(((i - fastestIdx) / 7) * (Math.PI / 2));
-          finalSpeeds[i] = Math.max(finalSpeeds[i], finalSpeeds[i] + (peakSurge - finalSpeeds[i]) * bell);
+      } else if (!isCycling && settings.enableBestPace && settings.desiredBestPaceSec > 0) {
+        const desiredSurgeKmh = Math.min(25.0, 3600.0 / Math.max(140.0, settings.desiredBestPaceSec));
+        const fastestIdx = Math.floor(n * 0.72);
+        for (let i = Math.max(0, fastestIdx - 8); i <= Math.min(n - 1, fastestIdx + 8); i++) {
+          const bell = Math.max(0.0, Math.cos(((i - fastestIdx) / 9) * (Math.PI / 2)));
+          speeds[i] = Math.max(minSpeedBound, Math.min(speedCeiling, speeds[i] + (desiredSurgeKmh - speeds[i]) * bell));
         }
       }
-    } else if (!isCycling && settings.enableBestPace && settings.desiredBestPaceSec > 0) {
-      const desiredSurgeKmh = Math.min(25.0, 3600.0 / Math.max(140.0, settings.desiredBestPaceSec));
-      let fastestIdx = Math.floor(n * 0.72);
-      for (let i = Math.max(0, fastestIdx - 8); i <= Math.min(n - 1, fastestIdx + 8); i++) {
-        const bell = Math.cos(((i - fastestIdx) / 9) * (Math.PI / 2));
-        finalSpeeds[i] = Math.max(finalSpeeds[i], finalSpeeds[i] + (desiredSurgeKmh - finalSpeeds[i]) * bell);
+
+      // Defensive final cap after every speed-shaping operation.
+      for (let i = 0; i < n; i++) {
+        speeds[i] = Math.max(minSpeedBound, Math.min(speedCeiling, speeds[i]));
+      }
+      return speeds;
+    };
+
+    const calculateAverageKmh = (speeds) => {
+      let movingSeconds = 0.0;
+      for (let i = 1; i < n; i++) {
+        const distance = pts[i].segmentDistanceMeters;
+        if (distance > 0) movingSeconds += distance / (speeds[i] / 3.6);
+      }
+      return movingSeconds > 0 ? (track.totalDistanceMeters / movingSeconds) * 3.6 : 0.0;
+    };
+
+    // Evaluate the configured lower and upper effort bounds first, then bisect.
+    let lowEffort = minSpeedBound;
+    let highEffort = maxSpeedBound;
+    let bestBase = targetAvgKmh;
+    let bestDiff = Infinity;
+    let achievedAvgKmh = 0.0;
+
+    const lowCandidate = buildCandidateSpeeds(lowEffort);
+    const highCandidate = buildCandidateSpeeds(highEffort);
+    const lowAvg = calculateAverageKmh(lowCandidate);
+    const highAvg = calculateAverageKmh(highCandidate);
+
+    if (targetAvgKmh <= lowAvg) {
+      bestBase = lowEffort;
+      finalSpeeds = lowCandidate;
+      achievedAvgKmh = lowAvg;
+      bestDiff = Math.abs(lowAvg - targetAvgKmh);
+    } else if (targetAvgKmh >= highAvg) {
+      bestBase = highEffort;
+      finalSpeeds = highCandidate;
+      achievedAvgKmh = highAvg;
+      bestDiff = Math.abs(highAvg - targetAvgKmh);
+    } else {
+      for (let iter = 0; iter < solverIterations; iter++) {
+        const mid = (lowEffort + highEffort) / 2.0;
+        const candidate = buildCandidateSpeeds(mid, iter === solverIterations - 1);
+        const candidateAvg = calculateAverageKmh(candidate);
+        const diff = Math.abs(candidateAvg - targetAvgKmh);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestBase = mid;
+          finalSpeeds = candidate;
+          achievedAvgKmh = candidateAvg;
+        }
+        if (diff <= (isCycling ? 0.15 : 0.03)) break;
+        if (candidateAvg < targetAvgKmh) lowEffort = mid;
+        else highEffort = mid;
       }
     }
 
-    // Re-normalize remaining points slightly so overall average stays locked to target
-    let rawMovingSec = 0.0;
-    for (let i = 1; i < n; i++) {
-      rawMovingSec += pts[i].segmentDistanceMeters / (finalSpeeds[i] / 3.6);
-    }
-    const desiredTotalMovingSec = track.totalDistanceMeters / (targetAvgKmh / 3.6);
-    const fineCorrection = rawMovingSec > 0 ? rawMovingSec / desiredTotalMovingSec : 1.0;
-    for (let i = 0; i < n; i++) {
-      finalSpeeds[i] = Math.max(minSpeedBound, Math.min(maxSpeedBound, finalSpeeds[i] * fineCorrection));
-    }
+    // Populate diagnostic arrays for the actual winning effort.
+    buildCandidateSpeeds(bestBase, true);
+    // No post-solver global speed multiplier: it could violate the user's cap.
+    finalSpeeds = Float64Array.from(finalSpeeds, value =>
+      Math.max(minSpeedBound, Math.min(speedCeiling, value))
+    );
+    achievedAvgKmh = calculateAverageKmh(finalSpeeds);
 
     // Map Smart Stops to point indices
     const stops = this.generateStopsForPreset(settings.smartStopPreset, track.totalDistanceMeters, settings);
@@ -1373,7 +1413,7 @@ const SimulationEngine = {
     let cumulativeTotalSec = 0.0;
     let totalWorkJoules = 0;
 
-    let currentHr = settings.hrConfig.restingHr + 14.0;
+    let currentHr = settings.hrConfig.restingHr;
     const startElevation = pts[0].elevation;
     const totalMassKg = settings.riderWeightKg + (isCycling ? settings.bikeWeightKg : 0.0);
 
@@ -1419,27 +1459,34 @@ const SimulationEngine = {
       powerSeries[i] = watts;
       totalWorkJoules += Math.round(watts * dtMove);
 
-      // 2. Heart Rate 1st-Order Asymmetric Lag Filter (tauRise = 28s, tauFall = 48s)
+      // 2. Heart Rate with a true cold start and asymmetric cardiovascular lag.
       const effortRatio = spdKmh / Math.max(8.0, targetAvgKmh);
-      const gradeLoad = rp.smoothedGradient > 0 ? rp.smoothedGradient * 2.8 : rp.smoothedGradient * 1.1;
-      const progressFrac = rp.distanceFromStartMeters / Math.max(1.0, track.totalDistanceMeters);
-      const cardiacDrift = progressFrac * 5.5;
-      let demandHr = settings.hrConfig.averageHr * (0.68 + 0.32 * effortRatio) + gradeLoad + cardiacDrift;
-      if (stopEvent) {
-        demandHr = settings.hrConfig.restingHr + 22.0;
-      }
-      if (settings.hrConfig.maxHr && (effortRatio > 1.15 || rp.smoothedGradient > 2.5)) {
-        const intensity = Math.min(1.0, Math.max(0.0, (effortRatio - 1.15) / 0.7));
-        demandHr = demandHr + (settings.hrConfig.maxHr - demandHr) * intensity;
-      }
-      demandHr = Math.max(settings.hrConfig.restingHr, Math.min(settings.hrConfig.maxHr, demandHr));
+      if (i === 0) {
+        currentHr = settings.hrConfig.restingHr;
+        hrSeries[i] = settings.hrConfig.restingHr;
+      } else {
+        const gradeLoad = rp.smoothedGradient > 0 ? rp.smoothedGradient * 2.8 : rp.smoothedGradient * 1.1;
+        const progressFrac = rp.distanceFromStartMeters / Math.max(1.0, track.totalDistanceMeters);
+        const cardiacDrift = progressFrac * 5.5;
+        let demandHr = settings.hrConfig.averageHr * (0.68 + 0.32 * effortRatio) + gradeLoad + cardiacDrift;
+        if (stopEvent) demandHr = settings.hrConfig.restingHr;
+        if (!stopEvent && settings.hrConfig.maxHr && (effortRatio > 1.15 || rp.smoothedGradient > 2.5)) {
+          const intensity = Math.min(1.0, Math.max(0.0, (effortRatio - 1.15) / 0.7));
+          demandHr = demandHr + (settings.hrConfig.maxHr - demandHr) * intensity;
+        }
+        demandHr = Math.max(settings.hrConfig.restingHr, Math.min(settings.hrConfig.maxHr, demandHr));
 
-      const dtEffective = dtMove + stopDuration * 0.65;
-      const tau = demandHr >= currentHr ? 28.0 : 48.0;
-      const alpha = 1.0 - Math.exp(-dtEffective / tau);
-      currentHr = currentHr + alpha * (demandHr - currentHr);
-      const jitterHr = Math.round(currentHr + Math.sin(i * 0.45) * 1.2);
-      hrSeries[i] = Math.max(settings.hrConfig.restingHr, Math.min(settings.hrConfig.maxHr, jitterHr));
+        const dtEffective = dtMove + stopDuration;
+        const tau = stopEvent
+          ? 45.0
+          : (demandHr >= currentHr
+              ? (currentHr <= settings.hrConfig.restingHr + 5 ? 45.0 : 28.0)
+              : 48.0);
+        const alpha = 1.0 - Math.exp(-dtEffective / tau);
+        currentHr = currentHr + alpha * (demandHr - currentHr);
+        const jitterHr = Math.round(currentHr + (stopEvent ? 0 : Math.sin(i * 0.45) * 1.0));
+        hrSeries[i] = Math.max(settings.hrConfig.restingHr, Math.min(settings.hrConfig.maxHr, jitterHr));
+      }
 
       // 3. Customizable Cadence (RPM / SPM)
       let cad = settings.cadenceConfig.targetCadence;
@@ -1526,24 +1573,6 @@ const SimulationEngine = {
       });
     }
 
-    if (settings.hrConfig.enabled && simPoints.length > 0) {
-      const hrFloor = settings.hrConfig.restingHr;
-      const hrCeiling = settings.hrConfig.maxHr;
-      const targetMean = Math.max(hrFloor, Math.min(hrCeiling, settings.hrConfig.averageHr));
-      let lowOffset = hrFloor - hrCeiling;
-      let highOffset = hrCeiling - hrFloor;
-      for (let iteration = 0; iteration < 32; iteration++) {
-        const offset = (lowOffset + highOffset) / 2;
-        let sum = 0;
-        for (const point of simPoints) sum += Math.max(hrFloor, Math.min(hrCeiling, point.heartRate + offset));
-        if (sum / simPoints.length < targetMean) lowOffset = offset;
-        else highOffset = offset;
-      }
-      const offset = (lowOffset + highOffset) / 2;
-      simPoints.forEach((point) => {
-        point.heartRate = Math.max(hrFloor, Math.min(hrCeiling, Math.round(point.heartRate + offset)));
-      });
-    }
 
     const finalMovingTimeSec = Math.max(1, Math.round(cumulativeMovingSec));
     const finalTotalTimeSec = Math.max(1, Math.round(cumulativeTotalSec));
@@ -1568,7 +1597,10 @@ const SimulationEngine = {
     const maxTemp = Math.max(...tempSeries);
 
     const speedDiff = Math.abs(finalAvgSpeedKmh - targetAvgKmh);
-    const targetFeasible = speedDiff <= 1.2;
+    const averageTargetFeasible = speedDiff <= (isCycling ? 0.25 : 1.2);
+    const maxSpeedCeilingRespected = requestedMaxKmh === null || maxSpeedKmh <= requestedMaxKmh + 0.01;
+    const averageTargetWithinCeiling = requestedMaxKmh === null || targetAvgKmh <= requestedMaxKmh + 0.01;
+    const targetFeasible = averageTargetFeasible && maxSpeedCeilingRespected && averageTargetWithinCeiling;
 
     const requestedTarget = isCycling
       ? `${settings.targetAvgSpeedKmh.toFixed(1)} km/h`
@@ -1577,12 +1609,20 @@ const SimulationEngine = {
       ? `${finalAvgSpeedKmh.toFixed(1)} km/h`
       : `${formatPace(finalAvgPaceSec)} /km`;
 
-    const feasibilityNoteEn = targetFeasible
-      ? `18-iteration physics root-solver converged within ${(speedDiff).toFixed(2)} km/h of target across ${pts.length} 3D trackpoints.`
-      : `Target partially constrained by physiological/gradient bounds (${track.elevationGainMeters.toFixed(0)}m climb). Closest physically valid solution applied.`;
-    const feasibilityNoteId = targetFeasible
-      ? `Solver fisika 18-iterasi berhasil konvergen dengan deviasi ${(speedDiff).toFixed(2)} km/h pada ${pts.length} titik koordinat 3D.`
-      : `Target dibatasi oleh batas fisiologis/gradien rute (${track.elevationGainMeters.toFixed(0)}m tanjakan). Solusi fisik terdekat diterapkan.`;
+    const feasibilityNoteEn = !averageTargetWithinCeiling
+      ? `Average speed target (${targetAvgKmh.toFixed(1)} km/h) exceeds the selected maximum-speed ceiling (${requestedMaxKmh.toFixed(1)} km/h). The ceiling was preserved.`
+      : !maxSpeedCeilingRespected
+        ? "Generated speed exceeded the selected maximum-speed ceiling."
+        : targetFeasible
+          ? `Average-speed solver converged within ${speedDiff.toFixed(2)} km/h across ${pts.length} trackpoints; selected maximum speed is enforced as a hard ceiling.`
+          : `Average-speed target is not feasible under the route's gradient and speed bounds (${track.elevationGainMeters.toFixed(0)}m elevation gain).`;
+    const feasibilityNoteId = !averageTargetWithinCeiling
+      ? `Target kecepatan rata-rata (${targetAvgKmh.toFixed(1)} km/jam) melebihi batas maksimum yang dipilih (${requestedMaxKmh.toFixed(1)} km/jam). Batas maksimum tetap dipatuhi.`
+      : !maxSpeedCeilingRespected
+        ? "Kecepatan hasil simulasi melampaui batas maksimum yang dipilih."
+        : targetFeasible
+          ? `Solver mencapai target rata-rata dengan deviasi ${speedDiff.toFixed(2)} km/jam; batas maksimum yang dipilih diberlakukan pada setiap titik.`
+          : `Target rata-rata tidak feasible terhadap gradien dan batas kecepatan rute (${track.elevationGainMeters.toFixed(0)}m tanjakan).`;
 
     return {
       settings,
@@ -1594,6 +1634,8 @@ const SimulationEngine = {
       averageMovingPaceSecondsPerKm: finalAvgPaceSec,
       averageMovingPaceFormatted: formatPace(finalAvgPaceSec),
       maxSpeedKmh,
+      requestedMaxSpeedKmh: requestedMaxKmh,
+      maxSpeedCeilingRespected,
       bestPaceSecondsPerKm: bestPaceSec,
       bestPaceFormatted: formatPace(bestPaceSec),
       averageHeartRate: avgHr,
@@ -2650,8 +2692,27 @@ function syncHeartRateSettingsFromControls() {
   });
 }
 
+function syncCyclingSpeedConstraints() {
+  if (AppState.settings.sport !== "CYCLING") return;
+  const avgSpeed = Number(AppState.settings.targetAvgSpeedKmh);
+  const maxToggle = document.getElementById("enableMaxSpeedCheck");
+  const maxSlider = document.getElementById("desiredMaxSpeedSlider");
+  const maxLabel = document.getElementById("desiredMaxSpeedLabel");
+  const enabled = maxToggle ? maxToggle.checked : Boolean(AppState.settings.enableMaxSpeed);
+  if (!maxSlider) return;
+
+  const uiMinimum = Math.max(30.0, Number.isFinite(avgSpeed) ? avgSpeed : 30.0);
+  maxSlider.min = String(Math.min(95.0, uiMinimum));
+  if (enabled && AppState.settings.desiredMaxSpeedKmh < uiMinimum) {
+    AppState.settings.desiredMaxSpeedKmh = uiMinimum;
+    maxSlider.value = String(uiMinimum);
+    if (maxLabel) maxLabel.textContent = `${uiMinimum.toFixed(1)} km/h`;
+  }
+}
+
 function executeFullSimulation() {
   if (!AppState.currentTrack) return;
+  syncCyclingSpeedConstraints();
   syncHeartRateSettingsFromControls();
   const res = SimulationEngine.simulate(AppState.currentTrack, AppState.settings, AppState.intelligence);
   AppState.simulationResult = res;
