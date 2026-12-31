@@ -878,6 +878,7 @@ public struct TargetSpeedAndPeakCard: View {
                         ForEach([("24 km/h", 24.0), ("28.5 km/h", 28.5), ("33 km/h", 33.0), ("38 km/h", 38.0)], id: \.0) { item in
                             Button {
                                 viewModel.settings.targetAverageSpeedKmh = item.1
+                                viewModel.settings.targetPeakSpeedKmh = max(viewModel.settings.targetPeakSpeedKmh, item.1)
                             } label: {
                                 Text(item.0)
                                     .font(.system(size: 10, weight: .semibold))
@@ -940,7 +941,7 @@ public struct TargetSpeedAndPeakCard: View {
                         Image(systemName: "bolt.fill")
                             .font(.system(size: 11))
                             .foregroundStyle(StravaTheme.orange)
-                        Text(sport == .cycling ? "KECEPATAN PUNCAK (PEAK SPEED)" : "PACE SPRINT MAKSIMAL")
+                        Text(sport == .cycling ? "BATAS KECEPATAN MAKSIMUM" : "PACE SPRINT MAKSIMAL")
                             .font(.system(size: 11, weight: .bold))
                             .tracking(1.0)
                             .foregroundStyle(StravaTheme.textSecondary(isDark))
