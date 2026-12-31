@@ -89,8 +89,8 @@ object TargetSolver {
             bestDiff = abs(bestAvgKmh - targetSpeedKmh)
             iterations = 1
         } else {
-            repeat(42) {
-                iterations++
+            for (iter in 1..42) {
+                iterations = iter
                 val midEffort = (lowEffort + highEffort) / 2.0
                 val (speeds, avgKmh) = evaluateAverageKmh(
                     midEffort, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings, requestedMax
@@ -101,7 +101,7 @@ object TargetSolver {
                     bestSpeeds = speeds
                     bestAvgKmh = avgKmh
                 }
-                if (diff <= if (isCycling) CYCLING_TOLERANCE_KMH else 0.15) return@repeat
+                if (diff <= if (isCycling) CYCLING_TOLERANCE_KMH else 0.15) break
                 if (avgKmh < targetSpeedKmh) lowEffort = midEffort else highEffort = midEffort
             }
         }
@@ -116,11 +116,9 @@ object TargetSolver {
         val actualMaxKmh = GeoMath.mpsToKmh(bestSpeeds.maxOrNull() ?: 0.0)
         val bestPaceSec = GeoMath.mpsToPaceSecondsPerKm(bestSpeeds.maxOrNull() ?: 1.0)
         val averageFeasible = abs(bestAvgKmh - targetSpeedKmh) <= if (isCycling) 0.25 else 0.15
-        val peakFeasible = requestedMax == null || (
-            downhillCandidate != null &&
-            actualMaxKmh >= min(requestedMax, downhillCandidate.achievableMaxSpeedKmh) - 0.6
-        )
-        val feasible = averageFeasible && (requestedMax == null || peakFeasible)
+        // A maximum speed is a ceiling, not a requirement to reach that exact peak.
+        val peakFeasible = requestedMax == null || actualMaxKmh <= requestedMax + 0.01
+        val feasible = averageFeasible && peakFeasible
 
         val note = when {
             requestedMax != null && targetSpeedKmh > requestedMax + 0.05 ->
