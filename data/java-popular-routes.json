@@ -24,7 +24,10 @@
           "distanceKm": 21.558,
           "elevationGainM": 147,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 571 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 571
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Surabaya",
           "sourceName": "Plotaroute",
           "sourceRouteId": "3067281",
@@ -39,7 +42,10 @@
           "distanceKm": 10.262,
           "elevationGainM": 92,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 406 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 406
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Surabaya",
           "sourceName": "Plotaroute",
           "sourceRouteId": "2120721",
@@ -53,7 +59,10 @@
           "distanceKm": 6.986,
           "elevationGainM": 50,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 359 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 359
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Surabaya",
           "sourceName": "Plotaroute",
           "sourceRouteId": "180267",
@@ -67,7 +76,10 @@
           "distanceKm": 21.355,
           "elevationGainM": 144,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 1359 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 1359
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Bandung",
           "sourceName": "Plotaroute",
           "sourceRouteId": "464696",
@@ -82,7 +94,10 @@
           "distanceKm": 43.102,
           "elevationGainM": 298,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 971 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 971
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Bandung",
           "sourceName": "Plotaroute",
           "sourceRouteId": "449699",
@@ -96,7 +111,10 @@
           "distanceKm": 9.766,
           "elevationGainM": 62,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 294 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 294
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Semarang",
           "sourceName": "Plotaroute",
           "sourceRouteId": "2023770",
@@ -110,7 +128,10 @@
           "distanceKm": 10.004,
           "elevationGainM": 39,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 207 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 207
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Semarang",
           "sourceName": "Plotaroute",
           "sourceRouteId": "350572",
@@ -124,7 +145,10 @@
           "distanceKm": 7.055,
           "elevationGainM": 87,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 133 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 133
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Jakarta",
           "sourceName": "Plotaroute",
           "sourceRouteId": "635394",
@@ -138,7 +162,10 @@
           "distanceKm": 5.57,
           "elevationGainM": 41,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 509 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 509
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Yogyakarta",
           "sourceName": "Plotaroute",
           "sourceRouteId": "499102",
@@ -154,58 +181,16 @@
       "terrain": "trail",
       "routes": [
         {
-          "id": "tr-merapi-merbabu-5k",
-          "name": "Merapi Merbabu de Trail 5K",
-          "region": "Merapi-Merbabu, Boyolali/Magelang, Jawa Tengah",
-          "distanceKm": null,
-          "elevationGainM": 575,
-          "terrain": "mountain_trail",
-          "popularity": { "sourceMetric": "organized_event_course", "value": null },
-          "sourceUrl": "https://www.merapimerbabudetrail.com/",
-          "sourceName": "Merapi Merbabu de Trail",
-          "sourceRouteId": null,
-          "gpxUrl": "https://drive.google.com/file/d/1JiJJiy2dsKWiXstmQwnExSW9kMwlZhAi/view?usp=sharing",
-          "status": "gpx_link_available",
-          "notes": "Event site publishes course GPX; verify event edition/date and download before use."
-        },
-        {
-          "id": "tr-merapi-merbabu-15k",
-          "name": "Merapi Merbabu de Trail 15K",
-          "region": "Merapi-Merbabu, Boyolali/Magelang, Jawa Tengah",
-          "distanceKm": 15,
-          "elevationGainM": null,
-          "terrain": "mountain_trail",
-          "popularity": { "sourceMetric": "organized_event_course", "value": null },
-          "sourceUrl": "https://www.merapimerbabudetrail.com/",
-          "sourceName": "Merapi Merbabu de Trail",
-          "sourceRouteId": null,
-          "gpxUrl": "https://drive.google.com/file/d/1MmFYRZH3CK6tmisAeBjjtOQArmYokwhH/view?usp=sharing",
-          "status": "gpx_link_available",
-          "notes": "Official event course download."
-        },
-        {
-          "id": "tr-merapi-merbabu-20k",
-          "name": "Merapi Merbabu de Trail 20K",
-          "region": "Merapi-Merbabu, Boyolali/Magelang, Jawa Tengah",
-          "distanceKm": 20,
-          "elevationGainM": null,
-          "terrain": "mountain_trail",
-          "popularity": { "sourceMetric": "organized_event_course", "value": null },
-          "sourceUrl": "https://www.merapimerbabudetrail.com/",
-          "sourceName": "Merapi Merbabu de Trail",
-          "sourceRouteId": null,
-          "gpxUrl": "https://drive.google.com/file/d/1w4-dfPB2Kn8GOcT3RUFNcxAAlCMJpwRL/view?usp=sharing",
-          "status": "gpx_link_available",
-          "notes": "Official event course download."
-        },
-        {
           "id": "tr-bromo-tengger-semeru-bts-70k",
           "name": "Bromo Tengger Semeru Ultra 70K",
           "region": "Bromo-Tengger-Semeru, Jawa Timur",
           "distanceKm": 75.42,
           "elevationGainM": 3255,
           "terrain": "mountain_trail",
-          "popularity": { "sourceMetric": "race_route", "value": null },
+          "popularity": {
+            "sourceMetric": "race_route",
+            "value": null
+          },
           "sourceUrl": "https://tracedetrail.fr/en/trace/248037",
           "sourceName": "Trace de Trail",
           "sourceRouteId": "248037",
@@ -214,34 +199,166 @@
           "notes": "Published track profile: distance and ascent; request GPX from event/track owner."
         },
         {
-          "id": "tr-siksorogo-lawu-50k",
-          "name": "Siksorogo Lawu Ultra 50K",
-          "region": "Mount Lawu, Karanganyar, Jawa Tengah",
-          "distanceKm": 50,
-          "elevationGainM": 3800,
-          "terrain": "mountain_trail",
-          "popularity": { "sourceMetric": "organized_event_course", "value": null },
-          "sourceUrl": "https://siksorogo.id/event/trail-50km/",
-          "sourceName": "Siksorogo Lawu Ultra",
-          "sourceRouteId": null,
-          "gpxUrl": null,
-          "status": "metadata_only",
-          "notes": "Official event page lists 50K course and 3,800 m elevation gain; obtain GPX from organizer."
-        },
-        {
           "id": "tr-papandayan-trail-2020-21k",
           "name": "Papandayan Trail Run 2020 21K",
           "region": "Mount Papandayan, Garut, Jawa Barat",
           "distanceKm": 19.916,
           "elevationGainM": 961,
           "terrain": "mountain_trail",
-          "popularity": { "sourceMetric": "community_views", "value": 169 },
+          "popularity": {
+            "sourceMetric": "community_views",
+            "value": 169
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/running/popular/2?Locality=Bandung",
           "sourceName": "Plotaroute",
           "sourceRouteId": "1050343",
           "gpxUrl": null,
           "status": "metadata_only",
           "notes": "Archived event course; verify access and route changes."
+        },
+        {
+          "id": "tr-merbabu-trail-7k",
+          "name": "Merbabu Trail Run 7K",
+          "region": "Mount Merbabu, Boyolali/Magelang, Jawa Tengah",
+          "distanceKm": 7,
+          "elevationGainM": 300,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "official_race_course",
+            "value": null
+          },
+          "sourceUrl": "https://merbabutrailrun.com/course-map/",
+          "sourceName": "Merbabu Trail Run",
+          "sourceRouteId": null,
+          "gpxUrl": "https://merbabutrailrun.com/course-map/",
+          "status": "gpx_download_page_available",
+          "notes": "Official course page advertises GPX download; confirm current event edition and track revision."
+        },
+        {
+          "id": "tr-merbabu-trail-12-5k",
+          "name": "Merbabu Trail Run 12.5K",
+          "region": "Mount Merbabu, Boyolali/Magelang, Jawa Tengah",
+          "distanceKm": 12.5,
+          "elevationGainM": 600,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "official_race_course",
+            "value": null
+          },
+          "sourceUrl": "https://merbabutrailrun.com/course-map/",
+          "sourceName": "Merbabu Trail Run",
+          "sourceRouteId": null,
+          "gpxUrl": "https://merbabutrailrun.com/course-map/",
+          "status": "gpx_download_page_available",
+          "notes": "Official course page advertises GPX download; confirm current event edition and track revision."
+        },
+        {
+          "id": "tr-merbabu-trail-25k",
+          "name": "Merbabu Trail Run 25K",
+          "region": "Mount Merbabu, Boyolali/Magelang, Jawa Tengah",
+          "distanceKm": 25,
+          "elevationGainM": 2200,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "official_race_course",
+            "value": null
+          },
+          "sourceUrl": "https://merbabutrailrun.com/course-map/",
+          "sourceName": "Merbabu Trail Run",
+          "sourceRouteId": null,
+          "gpxUrl": "https://merbabutrailrun.com/course-map/",
+          "status": "gpx_download_page_available",
+          "notes": "Official course page advertises GPX download; confirm current event edition and track revision."
+        },
+        {
+          "id": "tr-merbabu-trail-50k",
+          "name": "Merbabu Trail Run 50K",
+          "region": "Mount Merbabu, Boyolali/Magelang, Jawa Tengah",
+          "distanceKm": 50,
+          "elevationGainM": 4400,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "official_race_course",
+            "value": null
+          },
+          "sourceUrl": "https://merbabutrailrun.com/course-map/",
+          "sourceName": "Merbabu Trail Run",
+          "sourceRouteId": null,
+          "gpxUrl": "https://merbabutrailrun.com/course-map/",
+          "status": "gpx_download_page_available",
+          "notes": "Official course page advertises GPX download; confirm current event edition and track revision."
+        },
+        {
+          "id": "tr-siksorogo-lawu-15k",
+          "name": "Siksorogo Lawu Ultra Trail 15K",
+          "region": "Mount Lawu, Karanganyar, Jawa Tengah",
+          "distanceKm": 15,
+          "elevationGainM": null,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "official_race_course",
+            "value": null
+          },
+          "sourceUrl": "https://siksorogo.id/gpx/",
+          "sourceName": "Siksorogo Lawu Ultra",
+          "sourceRouteId": null,
+          "gpxUrl": "https://siksorogo.id/gpx/",
+          "status": "gpx_download_page_available",
+          "notes": "Official GPX landing page exposes download links. Elevation gain not confirmed on this landing page."
+        },
+        {
+          "id": "tr-siksorogo-lawu-30k",
+          "name": "Siksorogo Lawu Ultra Trail 30K",
+          "region": "Mount Lawu, Karanganyar, Jawa Tengah",
+          "distanceKm": 30,
+          "elevationGainM": null,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "official_race_course",
+            "value": null
+          },
+          "sourceUrl": "https://siksorogo.id/gpx/",
+          "sourceName": "Siksorogo Lawu Ultra",
+          "sourceRouteId": null,
+          "gpxUrl": "https://siksorogo.id/gpx/",
+          "status": "gpx_download_page_available",
+          "notes": "Official GPX landing page exposes download links. Elevation gain not confirmed on this landing page."
+        },
+        {
+          "id": "tr-siksorogo-lawu-50k-official",
+          "name": "Siksorogo Lawu Ultra Trail 50K",
+          "region": "Mount Lawu, Karanganyar, Jawa Tengah",
+          "distanceKm": 50,
+          "elevationGainM": 3800,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "official_race_course",
+            "value": null
+          },
+          "sourceUrl": "https://siksorogo.id/gpx/",
+          "sourceName": "Siksorogo Lawu Ultra",
+          "sourceRouteId": null,
+          "gpxUrl": "https://siksorogo.id/gpx/",
+          "status": "gpx_download_page_available",
+          "notes": "Official GPX landing page exposes download links; separate event detail page states 3,800 m elevation gain."
+        },
+        {
+          "id": "tr-siksorogo-lawu-80k",
+          "name": "Siksorogo Lawu Ultra Trail 80K",
+          "region": "Mount Lawu, Karanganyar, Jawa Tengah",
+          "distanceKm": 80,
+          "elevationGainM": null,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "official_race_course",
+            "value": null
+          },
+          "sourceUrl": "https://siksorogo.id/gpx/",
+          "sourceName": "Siksorogo Lawu Ultra",
+          "sourceRouteId": null,
+          "gpxUrl": "https://siksorogo.id/gpx/",
+          "status": "gpx_download_page_available",
+          "notes": "Official GPX landing page exposes download links. Elevation gain not confirmed on this landing page."
         }
       ]
     },
@@ -258,7 +375,10 @@
           "distanceKm": 118.67,
           "elevationGainM": 2636,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 428 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 428
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Surabaya",
           "sourceName": "Plotaroute",
           "sourceRouteId": "242076",
@@ -272,7 +392,10 @@
           "distanceKm": 157.838,
           "elevationGainM": 2007,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 341 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 341
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Surabaya",
           "sourceName": "Plotaroute",
           "sourceRouteId": "242079",
@@ -286,7 +409,10 @@
           "distanceKm": 223.481,
           "elevationGainM": 2259,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 191 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 191
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Surabaya",
           "sourceName": "Plotaroute",
           "sourceRouteId": "156654",
@@ -300,7 +426,10 @@
           "distanceKm": 94.467,
           "elevationGainM": 2255,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 179 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 179
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Surabaya",
           "sourceName": "Plotaroute",
           "sourceRouteId": "2617325",
@@ -315,7 +444,10 @@
           "distanceKm": 49.326,
           "elevationGainM": 440,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 82 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 82
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Bandung",
           "sourceName": "Plotaroute",
           "sourceRouteId": "2568021",
@@ -329,7 +461,10 @@
           "distanceKm": 103.546,
           "elevationGainM": 707,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 84 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 84
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Bandung",
           "sourceName": "Plotaroute",
           "sourceRouteId": "3073534",
@@ -343,7 +478,10 @@
           "distanceKm": 78.251,
           "elevationGainM": 678,
           "terrain": "mixed",
-          "popularity": { "sourceMetric": "views", "value": 180 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 180
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Yogyakarta",
           "sourceName": "Plotaroute",
           "sourceRouteId": "519682",
@@ -357,7 +495,10 @@
           "distanceKm": 20.388,
           "elevationGainM": 141,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 147 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 147
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Yogyakarta",
           "sourceName": "Plotaroute",
           "sourceRouteId": "527710",
@@ -371,7 +512,10 @@
           "distanceKm": 108.37,
           "elevationGainM": 1453,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 70 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 70
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Kota+Malang",
           "sourceName": "Plotaroute",
           "sourceRouteId": "2374398",
@@ -385,7 +529,10 @@
           "distanceKm": 199.249,
           "elevationGainM": 2151,
           "terrain": "road",
-          "popularity": { "sourceMetric": "views", "value": 55 },
+          "popularity": {
+            "sourceMetric": "views",
+            "value": 55
+          },
           "sourceUrl": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Kota+Malang",
           "sourceName": "Plotaroute",
           "sourceRouteId": "2539562",
@@ -407,7 +554,10 @@
           "distanceKm": 89,
           "elevationGainM": 2631,
           "terrain": "mixed_singletrack_offroad",
-          "popularity": { "sourceMetric": "trailforks_route", "value": null },
+          "popularity": {
+            "sourceMetric": "trailforks_route",
+            "value": null
+          },
           "sourceUrl": "https://www.trailforks.com/region/east-java-17885/",
           "sourceName": "Trailforks",
           "sourceRouteId": null,
@@ -421,7 +571,10 @@
           "distanceKm": 117,
           "elevationGainM": 3047,
           "terrain": "mixed_singletrack_offroad",
-          "popularity": { "sourceMetric": "trailforks_route", "value": null },
+          "popularity": {
+            "sourceMetric": "trailforks_route",
+            "value": null
+          },
           "sourceUrl": "https://www.trailforks.com/region/east-java-17885/",
           "sourceName": "Trailforks",
           "sourceRouteId": null,
@@ -435,7 +588,10 @@
           "distanceKm": 12.87,
           "elevationGainM": 510,
           "terrain": "singletrack",
-          "popularity": { "sourceMetric": "trail_usage", "value": 11 },
+          "popularity": {
+            "sourceMetric": "trail_usage",
+            "value": 11
+          },
           "sourceUrl": "https://www.trailforks.com/region/east-java-17885/",
           "sourceName": "Trailforks",
           "sourceRouteId": null,
@@ -450,7 +606,10 @@
           "distanceKm": 12,
           "elevationGainM": 31,
           "terrain": "doubletrack_singletrack",
-          "popularity": { "sourceMetric": "featured_route", "value": null },
+          "popularity": {
+            "sourceMetric": "featured_route",
+            "value": null
+          },
           "sourceUrl": "https://www.trailforks.com/region/west-java-17265/",
           "sourceName": "Trailforks",
           "sourceRouteId": null,
@@ -464,7 +623,10 @@
           "distanceKm": 20,
           "elevationGainM": 333,
           "terrain": "mixed_singletrack",
-          "popularity": { "sourceMetric": "route_rating", "value": 3 },
+          "popularity": {
+            "sourceMetric": "route_rating",
+            "value": 3
+          },
           "sourceUrl": "https://www.trailforks.com/region/west-java-17265/",
           "sourceName": "Trailforks",
           "sourceRouteId": null,
@@ -478,7 +640,10 @@
           "distanceKm": null,
           "elevationGainM": null,
           "terrain": "mountain_bike_trail",
-          "popularity": { "sourceMetric": "trailforks_ranked", "value": 2 },
+          "popularity": {
+            "sourceMetric": "trailforks_ranked",
+            "value": 2
+          },
           "sourceUrl": "https://www.trailforks.com/region/central-java-17884/trails/",
           "sourceName": "Trailforks",
           "sourceRouteId": null,
@@ -492,7 +657,10 @@
           "distanceKm": 1.61,
           "elevationGainM": null,
           "terrain": "downhill",
-          "popularity": { "sourceMetric": "trailforks_listing", "value": null },
+          "popularity": {
+            "sourceMetric": "trailforks_listing",
+            "value": null
+          },
           "sourceUrl": "https://www.trailforks.com/region/central-java-17884/trails/",
           "sourceName": "Trailforks",
           "sourceRouteId": null,
@@ -503,20 +671,90 @@
     }
   ],
   "sources": [
-    { "name": "Plotaroute - Surabaya Running", "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Surabaya", "accessedAt": "2026-12-31" },
-    { "name": "Plotaroute - Bandung Running", "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Bandung", "accessedAt": "2026-12-31" },
-    { "name": "Plotaroute - Semarang Running", "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Semarang", "accessedAt": "2026-12-31" },
-    { "name": "Plotaroute - Jakarta Running", "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Jakarta", "accessedAt": "2026-12-31" },
-    { "name": "Plotaroute - Yogyakarta Running", "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Yogyakarta", "accessedAt": "2026-12-31" },
-    { "name": "Plotaroute - Surabaya Cycling", "url": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Surabaya", "accessedAt": "2026-12-31" },
-    { "name": "Plotaroute - Bandung Cycling", "url": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Bandung", "accessedAt": "2026-12-31" },
-    { "name": "Plotaroute - Yogyakarta Cycling", "url": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Yogyakarta", "accessedAt": "2026-12-31" },
-    { "name": "Plotaroute - Malang Cycling", "url": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Kota+Malang", "accessedAt": "2026-12-31" },
-    { "name": "Trailforks - West Java MTB", "url": "https://www.trailforks.com/region/west-java-17265/", "accessedAt": "2026-12-31" },
-    { "name": "Trailforks - Central Java MTB", "url": "https://www.trailforks.com/region/central-java-17884/trails/", "accessedAt": "2026-12-31" },
-    { "name": "Trailforks - East Java MTB", "url": "https://www.trailforks.com/region/east-java-17885/", "accessedAt": "2026-12-31" },
-    { "name": "Merapi Merbabu de Trail - Official GPX", "url": "https://www.merapimerbabudetrail.com/", "accessedAt": "2026-12-31" },
-    { "name": "Trace de Trail - BTS 70K", "url": "https://tracedetrail.fr/en/trace/248037", "accessedAt": "2026-12-31" },
-    { "name": "Siksorogo Lawu Ultra - 50K", "url": "https://siksorogo.id/event/trail-50km/", "accessedAt": "2026-12-31" }
+    {
+      "name": "Plotaroute - Surabaya Running",
+      "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Surabaya",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Plotaroute - Bandung Running",
+      "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Bandung",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Plotaroute - Semarang Running",
+      "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Semarang",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Plotaroute - Jakarta Running",
+      "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Jakarta",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Plotaroute - Yogyakarta Running",
+      "url": "https://www.plotaroute.com/routes/running/popular/1?CCode=ID&Locality=Yogyakarta",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Plotaroute - Surabaya Cycling",
+      "url": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Surabaya",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Plotaroute - Bandung Cycling",
+      "url": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Bandung",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Plotaroute - Yogyakarta Cycling",
+      "url": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Yogyakarta",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Plotaroute - Malang Cycling",
+      "url": "https://www.plotaroute.com/routes/cycling/popular/1?CCode=ID&Locality=Kota+Malang",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Trailforks - West Java MTB",
+      "url": "https://www.trailforks.com/region/west-java-17265/",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Trailforks - Central Java MTB",
+      "url": "https://www.trailforks.com/region/central-java-17884/trails/",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Trailforks - East Java MTB",
+      "url": "https://www.trailforks.com/region/east-java-17885/",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Merapi Merbabu de Trail - Official GPX",
+      "url": "https://www.merapimerbabudetrail.com/",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Trace de Trail - BTS 70K",
+      "url": "https://tracedetrail.fr/en/trace/248037",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Siksorogo Lawu Ultra - 50K",
+      "url": "https://siksorogo.id/event/trail-50km/",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Merbabu Trail Run - official course maps and GPX",
+      "url": "https://merbabutrailrun.com/course-map/",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Siksorogo Lawu Ultra - official GPX landing page",
+      "url": "https://siksorogo.id/gpx/",
+      "accessedAt": "2026-12-31"
+    }
   ]
 }
