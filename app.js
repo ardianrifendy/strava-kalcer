@@ -1460,11 +1460,11 @@ const SimulationEngine = {
       totalWorkJoules += Math.round(watts * dtMove);
 
       // 2. Heart Rate with a true cold start and asymmetric cardiovascular lag.
+      const effortRatio = spdKmh / Math.max(8.0, targetAvgKmh);
       if (i === 0) {
         currentHr = settings.hrConfig.restingHr;
         hrSeries[i] = settings.hrConfig.restingHr;
       } else {
-        const effortRatio = spdKmh / Math.max(8.0, targetAvgKmh);
         const gradeLoad = rp.smoothedGradient > 0 ? rp.smoothedGradient * 2.8 : rp.smoothedGradient * 1.1;
         const progressFrac = rp.distanceFromStartMeters / Math.max(1.0, track.totalDistanceMeters);
         const cardiacDrift = progressFrac * 5.5;
