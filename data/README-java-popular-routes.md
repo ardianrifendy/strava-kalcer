@@ -7,10 +7,10 @@ Curated candidate routes for Strava Kalcer. This is a metadata catalog, not a se
 | Category | Count |
 |---|---:|
 | Road Run | 9 |
-| Trail Run | 6 |
+| Trail Run | 10 |
 | Road Ride | 10 |
 | Trail Ride | 7 |
-| **Total** | **32** |
+| **Total** | **36** |
 
 ## Integration
 
