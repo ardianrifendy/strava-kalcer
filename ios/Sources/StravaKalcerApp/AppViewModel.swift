@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 
 public enum AppTheme: String, CaseIterable, Identifiable {
     case system = "System"
