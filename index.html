@@ -171,20 +171,19 @@
 
           <!-- SUB-VIEW 1: Preset Rute Populer -->
           <div class="route-source-panel" id="panelSourcePreset" style="margin-top: 14px;">
-            <label class="form-label" for="popularRouteDropdown">Rute</label>
+            <label class="form-label" for="popularRouteCategoryDropdown">Kategori aktivitas</label>
             <div class="glass-select-wrap">
-              <select class="glass-select" id="popularRouteDropdown">
-                <option value="DAGO">Dago Pakar Perbukitan (7.32 km • Elevasi +224m)</option>
-                <option value="GBK">Lingkar Gelora Bung Karno (5.20 km • Elevasi +18m)</option>
-                <option value="SUDIRMAN">Car Free Day Sudirman - Thamrin (7.05 km • Elevasi +25m)</option>
-                <option value="PIK">Kawasan Rekreasi PIK 2 Loop (15.40 km • Elevasi +32m)</option>
-              </select>
-              <div class="select-chevron">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
+              <select class="glass-select" id="popularRouteCategoryDropdown"></select>
+              <div class="select-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
             </div>
-            <button type="button" class="glass-btn-secondary" id="loadSelectedPresetBtn" style="margin-top: 12px; width: 100%;">
-              <span>Gunakan rute</span>
+            <label class="form-label" for="popularRouteDropdown" style="margin-top:12px;">Rute populer Pulau Jawa</label>
+            <div class="glass-select-wrap">
+              <select class="glass-select" id="popularRouteDropdown"></select>
+              <div class="select-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+            </div>
+            <div id="popularRouteDetails" class="route-aux-meta" style="margin-top:10px;" aria-live="polite"></div>
+            <button type="button" class="glass-btn-secondary" id="loadSelectedPresetBtn" style="margin-top:12px;width:100%;" disabled>
+              <span>Impor GPX untuk menggunakan rute</span>
             </button>
           </div>
 
