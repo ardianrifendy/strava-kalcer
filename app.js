@@ -4908,7 +4908,6 @@ const RouteBuilderEngine = {
   isRoutingBusy: false,
   builtTrack: null,
   importedTrackReady: false,
-  googleMapsTrackReady: false,
 
   updateCursorMarker(index) {
     if (!this.map) return;
@@ -5592,7 +5591,7 @@ function decodeValhallaPolyline6(str) {
   return coordinates;
 }
 
-/* Keep route creation and Google Maps imports on car routing with toll avoidance. */
+/* Keep route creation on car routing with toll avoidance. */
 RouteBuilderEngine.routingMode = "DRIVE_NO_TOLL";
 
 RouteBuilderEngine.routeBetweenPoints = async function (p1, p2, allowDirectFallback = true) {
