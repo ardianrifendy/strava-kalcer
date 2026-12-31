@@ -447,25 +447,36 @@ body {
   flex-direction: column;
   justify-content: space-between;
 }
-.intro-copy { position: relative; z-index: 2; max-width: 560px; }
-.intro-hero .hero-eyebrow { margin-bottom: 10px; }
+.intro-copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: center;
+}
+.intro-hero .hero-eyebrow { margin-bottom: 10px; text-align: center; }
 .intro-hero .hero-title {
-  max-width: 520px;
-  margin: 0 0 10px;
+  max-width: 100%;
+  margin: 0 auto 10px;
   font-size: clamp(30px, 5vw, 42px);
   line-height: 1.04;
   letter-spacing: -.045em;
+  text-align: center;
+  text-wrap: balance;
 }
 .intro-hero .hero-subtitle {
   max-width: 390px;
-  margin: 0;
+  margin: 0 auto;
   font-size: 14px;
   line-height: 1.45;
+  text-align: center;
 }
 .intro-route-art {
   position: relative;
+  width: min(100%, 620px);
   height: 172px;
-  margin: 6px -24px 0;
+  margin: 8px auto 0;
   overflow: hidden;
   opacity: .96;
   background-image:
@@ -483,41 +494,85 @@ body {
 .intro-feature-strip {
   position: relative;
   z-index: 2;
+  width: min(100%, 520px);
+  margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0,1fr));
-  gap: 10px;
+  gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--border-specular);
 }
 .intro-feature {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   min-width: 0;
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 650;
+  text-align: center;
 }
-.intro-feature svg {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 auto;
-  fill: none;
-  stroke: var(--color-strava);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.intro-device-brands {
+  width: min(100%, 520px);
+  margin: 18px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-specular);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--text-tertiary);
 }
-#book-page-1 .page-content { padding-top: 8px; }
-#book-page-1 #startWizardBtn { margin-top: 2px; }
+.intro-device-brands > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  color: var(--text-secondary);
+  opacity: .82;
+  white-space: nowrap;
+  line-height: 1;
+}
+.brand-garmin { font-size: 13px; font-weight: 900; letter-spacing: -.06em; }
+.brand-coros { font-size: 15px; font-weight: 900; letter-spacing: .08em; }
+.brand-apple { gap: 3px; font-size: 10px; font-weight: 750; letter-spacing: .04em; }
+.brand-apple svg { width: 16px; height: 16px; fill: currentColor; }
+.brand-wahoo { font-size: 13px; font-weight: 900; letter-spacing: -.04em; }
+.brand-suunto { font-size: 12px; font-weight: 800; letter-spacing: .09em; }
+#book-page-1 .page-content {
+  width: min(100%, 720px);
+  margin-inline: auto;
+  padding: 8px 18px 28px;
+}
+#book-page-1 .intro-hero {
+  width: 100%;
+  min-height: 0;
+  margin: 0 auto 16px;
+  padding: 30px 24px 20px;
+  align-items: center;
+  gap: 0;
+}
+#book-page-1 #startWizardBtn {
+  display: flex;
+  width: min(100%, 620px);
+  margin: 0 auto;
+}
 @media (max-width: 480px) {
-  .intro-hero { min-height: 360px; padding: 24px 20px 16px; }
-  .intro-route-art { height: 150px; margin-left: -20px; margin-right: -20px; }
-  .intro-feature { gap: 6px; font-size: 11px; }
+  #book-page-1 .page-content { padding: 8px 14px 24px; }
+  #book-page-1 .intro-hero { padding: 26px 18px 18px; }
+  .intro-route-art { height: 150px; }
+  .intro-feature { font-size: 11px; }
+  .intro-device-brands { gap: 10px; margin-top: 14px; }
+  .brand-garmin { font-size: 11px; }
+  .brand-coros { font-size: 13px; }
+  .brand-wahoo { font-size: 11px; }
+  .brand-suunto { font-size: 10px; }
 }
 @media (min-width: 900px) {
-  .intro-hero { min-height: 430px; padding: 36px 34px 22px; }
-  .intro-route-art { height: 205px; margin-left: -34px; margin-right: -34px; }
+  #book-page-1 .page-content { padding-top: 18px; }
+  #book-page-1 .intro-hero { padding: 36px 34px 22px; }
+  .intro-route-art { height: 205px; }
 }
 /* ============================================================================
    FORMS & CUSTOM GLASS DROPDOWNS (APPLE STYLE)
