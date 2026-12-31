@@ -128,10 +128,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span>Unggah GPX</span>
             </button>
-            <button type="button" class="segmented-item" data-source="GOOGLE" id="segRouteGoogleBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg>
-              <span>Link Maps</span>
-            </button>
             <button type="button" class="segmented-item" data-source="MAP" id="segRouteMapBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
               <span>Buat di Peta</span>
@@ -158,27 +154,6 @@
                 <span>Jelajahi Berkas</span>
               </button>
             </div>
-          </div>
-
-          <!-- SUB-VIEW 3: Google Maps Directions Link -->
-          <div class="route-source-panel" id="panelSourceGoogle" style="display: none; margin-top: 14px;">
-            <label class="form-label" for="googleMapsRouteUrl">Link rute Google Maps</label>
-            <div class="google-route-link-row">
-              <input type="url" class="glass-input" id="googleMapsRouteUrl" inputmode="url" autocomplete="off" placeholder="https://maps.app.goo.gl/..." />
-              <button type="button" class="glass-btn-primary" id="importGoogleMapsRouteBtn">Ambil rute</button>
-            </div>
-            <div class="google-route-status" id="googleMapsRouteStatus" role="status" aria-live="polite"></div>
-            <details class="google-route-rules">
-              <summary>Aturan rute Google Maps</summary>
-              <ol>
-                <li>Pilih <strong>Rute</strong>, bukan Bagikan lokasi.</li>
-                <li>Tentukan titik awal dan tujuan.</li>
-                <li>Tambahkan titik perantara pada belokan penting.</li>
-                <li>Maksimal 3 titik perantara di ponsel atau 9 di desktop.</li>
-                <li>Pilih Sepeda bila tersedia; jika tidak, gunakan Mengemudi. Lalu <strong>Bagikan → Salin link</strong>.</li>
-              </ol>
-            </details>
-            <p class="field-help google-route-note">Mode mobil, hindari tol. Jalur OpenStreetMap dapat berbeda dari Google Maps.</p>
           </div>
 
           <!-- SUB-VIEW 4: Embedded Map Route Builder with Floating GPS Button Inside -->
