@@ -524,22 +524,17 @@ body {
   flex-wrap: wrap;
   color: var(--text-tertiary);
 }
-.intro-device-brands > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 22px;
-  color: var(--text-secondary);
-  opacity: .82;
-  white-space: nowrap;
-  line-height: 1;
+.intro-device-brands img {
+  display: block;
+  width: auto;
+  height: 25px;
+  max-width: 112px;
+  object-fit: contain;
+  object-position: center;
+  opacity: .88;
 }
-.brand-garmin { font-size: 13px; font-weight: 900; letter-spacing: -.06em; }
-.brand-coros { font-size: 15px; font-weight: 900; letter-spacing: .08em; }
-.brand-apple { gap: 3px; font-size: 10px; font-weight: 750; letter-spacing: .04em; }
-.brand-apple svg { width: 16px; height: 16px; fill: currentColor; }
-.brand-wahoo { font-size: 13px; font-weight: 900; letter-spacing: -.04em; }
-.brand-suunto { font-size: 12px; font-weight: 800; letter-spacing: .09em; }
+.intro-device-brands img[alt="COROS"] { max-width: 104px; }
+.intro-device-brands img[alt="Suunto"] { max-width: 92px; }
 #book-page-1 .page-content {
   width: min(100%, 720px);
   margin-inline: auto;
