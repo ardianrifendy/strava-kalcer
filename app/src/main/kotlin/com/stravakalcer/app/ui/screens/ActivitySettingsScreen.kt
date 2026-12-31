@@ -86,7 +86,9 @@ fun ActivitySettingsScreen(
             profile = selectedProfile,
             targetAverageSpeedKmh = if (selectedSport == SportType.CYCLING) targetSpeedKmh else null,
             targetAveragePaceSecondsPerKm = if (selectedSport == SportType.RUNNING) targetPaceSec else null,
-            requestedMaxSpeedKmh = if (enableMaxSpeed && selectedSport == SportType.CYCLING) requestedMaxSpeedKmh else null,
+            requestedMaxSpeedKmh = if (enableMaxSpeed && selectedSport == SportType.CYCLING) {
+                maxOf(requestedMaxSpeedKmh, targetSpeedKmh, 35.0)
+            } else null,
             smartStopPreset = selectedStopPreset,
             startEpochMillis = startEpochMillis,
             hrConfig = currentSettings.hrConfig.copy(
@@ -502,6 +504,9 @@ fun ActivitySettingsScreen(
                         value = targetSpeedKmh.toFloat(),
                         onValueChange = {
                             targetSpeedKmh = (it * 2).toInt() / 2.0
+                            if (enableMaxSpeed) {
+                                requestedMaxSpeedKmh = maxOf(requestedMaxSpeedKmh, targetSpeedKmh)
+                            }
                             emitUpdate()
                         },
                         valueRange = 16f..45f,
@@ -562,7 +567,7 @@ fun ActivitySettingsScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Requested Max Speed",
+                                text = "Maximum Speed Ceiling",
                                 color = TextPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -579,6 +584,7 @@ fun ActivitySettingsScreen(
                             checked = enableMaxSpeed,
                             onCheckedChange = {
                                 enableMaxSpeed = it
+                                if (it) requestedMaxSpeedKmh = maxOf(requestedMaxSpeedKmh, targetSpeedKmh, 35.0)
                                 emitUpdate()
                             },
                             colors = SwitchDefaults.colors(
@@ -589,13 +595,14 @@ fun ActivitySettingsScreen(
                     }
 
                     if (enableMaxSpeed) {
+                        val minimumMaxSpeed = maxOf(35.0, targetSpeedKmh).coerceAtMost(75.0)
                         Slider(
-                            value = requestedMaxSpeedKmh.toFloat(),
+                            value = requestedMaxSpeedKmh.coerceAtLeast(minimumMaxSpeed).toFloat(),
                             onValueChange = {
-                                requestedMaxSpeedKmh = it.toDouble()
+                                requestedMaxSpeedKmh = it.toDouble().coerceAtLeast(minimumMaxSpeed)
                                 emitUpdate()
                             },
-                            valueRange = 35f..75f,
+                            valueRange = minimumMaxSpeed.toFloat()..75f,
                             colors = SliderDefaults.colors(
                                 thumbColor = KalcerOrange,
                                 activeTrackColor = KalcerOrange,
@@ -603,7 +610,7 @@ fun ActivitySettingsScreen(
                             )
                         )
                         Text(
-                            text = "Peak target: ${"%.0f".format(requestedMaxSpeedKmh)} km/h on best downhill",
+                            text = "Maximum allowed speed: ${"%.1f".format(requestedMaxSpeedKmh)} km/h",
                             color = KalcerOrange,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
@@ -741,9 +748,22 @@ fun ActivitySettingsScreen(
                 if (hrEnabled) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = "Resting: $restingHr bpm", color = TextSecondary, fontSize = 12.sp)
-                        Text(text = "Max: $maxHr bpm", color = KalcerRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "Resting HR: $restingHr bpm", color = TextSecondary, fontSize = 12.sp)
+                        Text(text = "Max HR: $maxHr bpm", color = KalcerRed, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
+                    Slider(
+                        value = restingHr.toFloat(),
+                        onValueChange = {
+                            restingHr = it.toInt().coerceIn(40, 100)
+                            emitUpdate()
+                        },
+                        valueRange = 40f..100f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = KalcerRed,
+                            activeTrackColor = KalcerRed,
+                            inactiveTrackColor = DarkBorder
+                        )
+                    )
                     Slider(
                         value = maxHr.toFloat(),
                         onValueChange = {

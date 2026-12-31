@@ -26,12 +26,12 @@ public struct TargetSolver {
             GeoMath.kmhToMps(settings.targetAverageSpeedKmh) :
             (1000.0 / max(120.0, settings.targetAveragePaceSecondsPerKm))
             
-        // Peak Speed in m/s as requested by user (dijamin secara kinematis selalu >= target average speed)
-        let rawPeakSpeedMps: Double = GeoMath.kmhToMps(settings.targetPeakSpeedKmh)
-        let peakSpeedMps: Double = max(targetSpeedMps * 1.15, rawPeakSpeedMps)
-        
+        // User-selected peak speed is a strict ceiling. If average speed is higher,
+        // the solver must report the conflict rather than silently raising the cap.
+        let peakSpeedMps: Double = GeoMath.kmhToMps(settings.targetPeakSpeedKmh)
+
         let absMinMps = isCycling ? 1.5 : (isRunning ? 1.0 : 0.6)
-        let absMaxMps = max(peakSpeedMps * 1.08, targetSpeedMps * 1.25)
+        let absMaxMps = max(absMinMps, peakSpeedMps)
         
         // 1. Calculate Base Gradient-Responsive Speeds based on Newtonian Mechanics & Physiology
         var baseSpeedsMps = [Double](repeating: targetSpeedMps, count: n)
@@ -205,7 +205,7 @@ public struct TargetSolver {
         return SolverResult(
             solvedSpeedsMps: finalSpeeds,
             achievedAvgKmh: achievedKmh,
-            targetFeasible: bestDiff < 1.0,
+            targetFeasible: bestDiff <= 0.07 && targetSpeedMps <= peakSpeedMps + 0.003, // ~0.25 km/h tolerance; average may not exceed peak ceiling
             iterations: iter
         )
     }

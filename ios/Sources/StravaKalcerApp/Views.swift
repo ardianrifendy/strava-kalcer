@@ -853,8 +853,18 @@ public struct TargetSpeedAndPeakCard: View {
                             .font(.system(size: 17, weight: .black))
                             .foregroundStyle(StravaTheme.orange)
                     }
-                    Slider(value: $viewModel.settings.targetAverageSpeedKmh, in: 15.0...50.0, step: 0.5)
-                        .tint(StravaTheme.orange)
+                    Slider(
+                        value: Binding(
+                            get: { viewModel.settings.targetAverageSpeedKmh },
+                            set: {
+                                viewModel.settings.targetAverageSpeedKmh = $0
+                                viewModel.settings.targetPeakSpeedKmh = max(viewModel.settings.targetPeakSpeedKmh, $0)
+                            }
+                        ),
+                        in: 15.0...50.0,
+                        step: 0.5
+                    )
+                    .tint(StravaTheme.orange)
                     HStack {
                         Text("15.0 km/h (Santai)")
                         Spacer()
@@ -868,6 +878,7 @@ public struct TargetSpeedAndPeakCard: View {
                         ForEach([("24 km/h", 24.0), ("28.5 km/h", 28.5), ("33 km/h", 33.0), ("38 km/h", 38.0)], id: \.0) { item in
                             Button {
                                 viewModel.settings.targetAverageSpeedKmh = item.1
+                                viewModel.settings.targetPeakSpeedKmh = max(viewModel.settings.targetPeakSpeedKmh, item.1)
                             } label: {
                                 Text(item.0)
                                     .font(.system(size: 10, weight: .semibold))
@@ -930,7 +941,7 @@ public struct TargetSpeedAndPeakCard: View {
                         Image(systemName: "bolt.fill")
                             .font(.system(size: 11))
                             .foregroundStyle(StravaTheme.orange)
-                        Text(sport == .cycling ? "KECEPATAN PUNCAK (PEAK SPEED)" : "PACE SPRINT MAKSIMAL")
+                        Text(sport == .cycling ? "BATAS KECEPATAN MAKSIMUM" : "PACE SPRINT MAKSIMAL")
                             .font(.system(size: 11, weight: .bold))
                             .tracking(1.0)
                             .foregroundStyle(StravaTheme.textSecondary(isDark))
@@ -942,12 +953,19 @@ public struct TargetSpeedAndPeakCard: View {
                 }
                 
                 if sport == .cycling {
-                    Slider(value: $viewModel.settings.targetPeakSpeedKmh, in: 35.0...85.0, step: 0.5)
-                        .tint(StravaTheme.orange)
+                    Slider(
+                        value: Binding(
+                            get: { max(viewModel.settings.targetAverageSpeedKmh, viewModel.settings.targetPeakSpeedKmh) },
+                            set: { viewModel.settings.targetPeakSpeedKmh = max(viewModel.settings.targetAverageSpeedKmh, $0) }
+                        ),
+                        in: max(35.0, viewModel.settings.targetAverageSpeedKmh)...85.0,
+                        step: 0.5
+                    )
+                    .tint(StravaTheme.orange)
                     HStack {
-                        Text("35.0 km/h (Turunan Santai)")
+                        Text(String(format: "%.1f km/h (≥ Average)", max(35.0, viewModel.settings.targetAverageSpeedKmh)))
                         Spacer()
-                        Text("85.0 km/h (Aero Descent)")
+                        Text("85.0 km/h (Maximum)")
                     }
                     .font(.system(size: 11))
                     .foregroundStyle(StravaTheme.textSecondary(isDark))
@@ -1185,6 +1203,7 @@ public struct HeartRateSettingsCard: View {
     let isDark: Bool
     
     public var body: some View {
+        let restingHr = viewModel.settings.hrConfig.restingHr
         let baseHr = viewModel.settings.hrConfig.baseHr
         let maxHr = viewModel.settings.userProfile.estimatedMaxHr
         
@@ -1209,6 +1228,31 @@ public struct HeartRateSettingsCard: View {
             if viewModel.settings.hrConfig.enabled {
                 Divider().background(StravaTheme.cardBorder(isDark))
                 
+                // Resting HR is the physiological cold-start state.
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("RESTING HEART RATE (COLD START)")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(StravaTheme.textSecondary(isDark))
+                        Spacer()
+                        Text("\(restingHr) bpm")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(StravaTheme.orange)
+                    }
+                    Slider(
+                        value: Binding(
+                            get: { Double(viewModel.settings.hrConfig.restingHr) },
+                            set: { viewModel.settings.hrConfig.restingHr = Int($0) }
+                        ),
+                        in: 40.0...100.0,
+                        step: 1.0
+                    )
+                    .tint(StravaTheme.orange)
+                    Text("HR pada titik pertama simulasi dimulai dari nilai ini, lalu naik bertahap setelah aktivitas dimulai.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(StravaTheme.textSecondary(isDark))
+                }
+
                 // Base HR Slider (Zone 2 Aerobic Endurance)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
