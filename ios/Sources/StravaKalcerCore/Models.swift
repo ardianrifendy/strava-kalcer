@@ -237,12 +237,25 @@ public struct HeartRateConfig: Codable {
     public var baseHr: Int
     public var maxHr: Int
     public var restingHr: Int
-    
+
+    private enum CodingKeys: String, CodingKey {
+        case enabled, baseHr, maxHr, restingHr
+    }
+
     public init(enabled: Bool = true, baseHr: Int = 135, maxHr: Int = 182, restingHr: Int = 60) {
         self.enabled = enabled
         self.baseHr = baseHr
         self.maxHr = maxHr
         self.restingHr = restingHr
+    }
+
+    // Preserve compatibility with previously saved settings that predate restingHr.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        self.baseHr = try container.decodeIfPresent(Int.self, forKey: .baseHr) ?? 135
+        self.maxHr = try container.decodeIfPresent(Int.self, forKey: .maxHr) ?? 182
+        self.restingHr = try container.decodeIfPresent(Int.self, forKey: .restingHr) ?? 60
     }
 }
 
