@@ -533,6 +533,13 @@ body {
   object-position: center;
   opacity: .9;
 }
+/* Optical-size corrections: equalize visible logo height, not just image boxes. */
+.intro-device-brands img[alt="Wahoo"] {
+  transform: scale(2.05);
+}
+.intro-device-brands img[alt="Amazfit"] {
+  transform: scale(1.35);
+}
 #book-page-1 .page-content {
   width: min(100%, 720px);
   margin-inline: auto;
