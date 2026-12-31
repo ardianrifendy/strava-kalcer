@@ -57,6 +57,63 @@ class SimulationEngineTest {
     }
 
     @Test
+    fun testRequestedMaxSpeedIsHardCeiling() {
+        val track = getTestTrack()
+        val capKmh = 50.0
+        val result = SimulationEngine.simulate(
+            track,
+            SimulationSettings(
+                sport = SportType.CYCLING,
+                targetAverageSpeedKmh = 28.0,
+                requestedMaxSpeedKmh = capKmh
+            )
+        )
+
+        assertTrue(
+            "No generated speed may exceed the requested ${capKmh} km/h ceiling; actual=${result.maxSpeedKmh}",
+            result.points.all { it.speedKmh <= capKmh + 0.01 }
+        )
+        assertTrue("Average-speed target should remain feasible on the test route", result.targetFeasible)
+        assertTrue("Average speed should remain close to target", abs(result.averageMovingSpeedKmh - 28.0) <= 0.35)
+    }
+
+    @Test
+    fun testAverageSpeedAboveMaxSpeedIsReportedInfeasible() {
+        val track = getTestTrack()
+        val result = SimulationEngine.simulate(
+            track,
+            SimulationSettings(
+                sport = SportType.CYCLING,
+                targetAverageSpeedKmh = 40.0,
+                requestedMaxSpeedKmh = 30.0
+            )
+        )
+
+        assertFalse("Average target above the hard speed ceiling must be infeasible", result.targetFeasible)
+        assertTrue("The hard speed ceiling must still be preserved", result.points.all { it.speedKmh <= 30.01 })
+    }
+
+    @Test
+    fun testHeartRateColdStartsAtRestingHr() {
+        val track = getTestTrack()
+        val restingHr = 55
+        val result = SimulationEngine.simulate(
+            track,
+            SimulationSettings(
+                sport = SportType.CYCLING,
+                targetAverageSpeedKmh = 28.0,
+                hrConfig = HeartRateConfig(enabled = true, restingHr = restingHr, maxHr = 190)
+            )
+        )
+
+        assertEquals("First HR record must equal resting HR", restingHr, result.points.first().heartRate)
+        assertTrue(
+            "Heart rate should rise gradually after the activity starts",
+            result.points.drop(1).any { (it.heartRate ?: restingHr) > restingHr }
+        )
+    }
+
+    @Test
     fun testRunningTerrainRelationshipsAndTargetPace() {
         val track = getTestTrack()
         val targetPaceSec = 330.0 // 5:30 min/km
