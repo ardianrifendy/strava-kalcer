@@ -3353,11 +3353,6 @@ const BookFlow = {
         document.getElementById("panelSourceImport")?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-      if (source === "GOOGLE" && !RouteBuilderEngine.googleMapsTrackReady) {
-        setGoogleMapsRouteStatus("Ambil rute Google Maps yang valid sebelum melanjutkan.", "error");
-        document.getElementById("panelSourceGoogle")?.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
       if (source === "MAP" && (!RouteBuilderEngine.builtTrack || RouteBuilderEngine.builtTrack.points.length < 2)) {
         RouteBuilderEngine.setStatus("Add at least two map points to create a route.", "Tambahkan minimal dua titik pada peta untuk membuat rute.");
         document.getElementById("panelSourceMap")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -4153,21 +4148,13 @@ function initApp() {
       ? "Rute populer"
       : mode === "IMPORT"
         ? "Unggah GPX untuk mengganti rute aktif"
-        : mode === "GOOGLE"
-          ? "Tempel link Google Maps untuk mengganti rute aktif"
-          : "Tambahkan dua titik untuk membuat rute";
+        : "Tambahkan dua titik untuk membuat rute";
 
     const panelPreset = document.getElementById("panelSourcePreset");
     const panelImport = document.getElementById("panelSourceImport");
-    const panelGoogle = document.getElementById("panelSourceGoogle");
     const panelMap = document.getElementById("panelSourceMap");
     if (panelPreset) panelPreset.style.display = "none";
     if (panelImport) panelImport.style.display = mode === "IMPORT" ? "block" : "none";
-    if (panelGoogle) panelGoogle.style.display = mode === "GOOGLE" ? "block" : "none";
-    if (mode === "GOOGLE" && !RouteBuilderEngine.googleMapsTrackReady) {
-      const badge = document.getElementById("routeStatusBadge");
-      if (badge) { badge.textContent = "BELUM DIIMPOR"; badge.className = "status-pill pill-amber"; }
-    }
     if (panelMap) {
       panelMap.style.display = mode === "MAP" ? "block" : "none";
       if (mode === "MAP") {
@@ -4214,21 +4201,6 @@ function initApp() {
         RouteBuilderEngine.setStatus("GPX rute ini belum tersedia di repository.", "GPX rute ini belum tersedia di repository.");
       }
     });
-  }
-
-  const googleMapsRouteInput = document.getElementById("googleMapsRouteUrl");
-  const importGoogleMapsRouteBtn = document.getElementById("importGoogleMapsRouteBtn");
-  if (googleMapsRouteInput) {
-    googleMapsRouteInput.addEventListener("input", () => {
-      RouteBuilderEngine.googleMapsTrackReady = false;
-      setGoogleMapsRouteStatus("", "");
-    });
-    googleMapsRouteInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") importGoogleMapsRouteBtn?.click();
-    });
-  }
-  if (importGoogleMapsRouteBtn) {
-    importGoogleMapsRouteBtn.addEventListener("click", importGoogleMapsRoute);
   }
 
   // GPX Import Dropzone
@@ -4776,209 +4748,6 @@ function loadGpxFile(file) {
     RouteBuilderEngine.setStatus("Could not read this file. Try selecting it again.", "Berkas tidak dapat dibaca. Coba pilih ulang.");
   };
   reader.readAsText(file);
-}
-
-let googleMapsLastGeocodeAt = 0;
-
-function setGoogleMapsRouteStatus(message, tone) {
-  const status = document.getElementById("googleMapsRouteStatus");
-  if (!status) return;
-  status.textContent = message || "";
-  status.className = `google-route-status${tone ? ` is-${tone}` : ""}`;
-}
-
-function normalizeGoogleMapsLink(rawValue) {
-  const raw = String(rawValue || "").trim();
-  if (!raw || raw.length > 2048) throw new Error("Tempel link Google Maps yang valid.");
-  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-  let url;
-  try {
-    url = new URL(normalized);
-  } catch (_) {
-    throw new Error("Format link tidak valid.");
-  }
-  if (url.protocol !== "https:") throw new Error("Gunakan link HTTPS Google Maps.");
-  return url;
-}
-
-function isGoogleMapsLinkHost(hostname, pathname = "/") {
-  const host = hostname.toLowerCase();
-  if (host === "maps.app.goo.gl") return true;
-  if (host === "goo.gl") return /^\/maps(?:\/|$)/i.test(pathname);
-  const normalized = host.replace(/^(?:www|maps)\./, "");
-  return normalized === "google.com" || /^google\.(?:co\.[a-z]{2}|[a-z]{2,3})$/.test(normalized);
-}
-
-async function resolveGoogleMapsLink(rawValue) {
-  const url = normalizeGoogleMapsLink(rawValue);
-  if (!isGoogleMapsLinkHost(url.hostname, url.pathname)) throw new Error("Link harus berasal dari Google Maps.");
-  const isShortLink = url.hostname === "maps.app.goo.gl" || url.hostname === "goo.gl";
-  if (!isShortLink) return url.toString();
-
-  const response = await fetch("/api/resolve-google-maps-link", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url: url.toString() })
-  });
-  let payload = {};
-  try { payload = await response.json(); } catch (_) {}
-  if (!response.ok || !payload.url) {
-    throw new Error(payload.error || "Link Google Maps tidak dapat dibaca.");
-  }
-  return payload.url;
-}
-
-function decodeGoogleMapsPathPart(value) {
-  const withSpaces = String(value || "").replace(/\+/g, " ");
-  try { return decodeURIComponent(withSpaces).trim(); } catch (_) { return withSpaces.trim(); }
-}
-
-function parseGoogleMapsCoordinate(value) {
-  const match = String(value || "").trim().replace(/^loc:/i, "").match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-  if (!match) return null;
-  const latitude = Number(match[1]);
-  const longitude = Number(match[2]);
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
-  return { latitude, longitude };
-}
-
-function parseGoogleMapsDirectionsUrl(rawUrl) {
-  const url = new URL(rawUrl);
-  if (!isGoogleMapsLinkHost(url.hostname, url.pathname) || !/\/maps\/dir(?:\/|$)/i.test(url.pathname)) {
-    throw new Error("Pilih tautan Rute Google Maps, bukan tautan lokasi.");
-  }
-
-  const queryOrigin = url.searchParams.get("origin") || url.searchParams.get("saddr");
-  const queryDestination = url.searchParams.get("destination") || url.searchParams.get("daddr");
-  const queryWaypoints = (url.searchParams.get("waypoints") || "").split("|").map((point) => point.trim()).filter(Boolean);
-  let labels = queryOrigin && queryDestination
-    ? [queryOrigin, ...queryWaypoints, queryDestination]
-    : [];
-
-  if (labels.length < 2) {
-    const pathMatch = url.pathname.match(/\/maps\/dir(?:\/(.*))?/i);
-    const pathParts = (pathMatch?.[1] || "").split("/");
-    const routeParts = [];
-    for (const part of pathParts) {
-      const decoded = decodeGoogleMapsPathPart(part);
-      if (!decoded || /^@/.test(decoded) || /^data=/i.test(decoded) || /^!/.test(decoded)) break;
-      routeParts.push(decoded);
-    }
-    if (routeParts.length >= 2) labels = routeParts;
-  }
-
-  if (labels.length < 2) throw new Error("Link harus berisi titik awal dan tujuan.");
-  if (labels.length > 11) throw new Error("Maksimal 9 titik perantara per rute.");
-
-  const locations = labels.map((label) => ({ label, coordinate: parseGoogleMapsCoordinate(label) }));
-  const embeddedCoordinates = Array.from(url.pathname.matchAll(/!1d(-?\d+(?:\.\d+)?)!2d(-?\d+(?:\.\d+)?)/gi))
-    .map((match) => {
-      const longitude = Number(match[1]);
-      const latitude = Number(match[2]);
-      return Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
-        ? { latitude, longitude }
-        : null;
-    })
-    .filter(Boolean);
-
-  if (embeddedCoordinates.length === locations.length) {
-    locations.forEach((location, index) => { location.coordinate = embeddedCoordinates[index]; });
-  } else if (embeddedCoordinates.length === 2 && locations.length === 2) {
-    locations.forEach((location, index) => { location.coordinate = embeddedCoordinates[index]; });
-  }
-
-  return { locations, travelMode: url.searchParams.get("travelmode") || "" };
-}
-
-async function geocodeGoogleMapsLocation(location) {
-  if (location.coordinate) return location.coordinate;
-  const waitMs = Math.max(0, 1100 - (Date.now() - googleMapsLastGeocodeAt));
-  if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
-  googleMapsLastGeocodeAt = Date.now();
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-  try {
-    const query = new URLSearchParams({ format: "jsonv2", limit: "1", q: location.label });
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?${query.toString()}`, {
-      headers: { Accept: "application/json" },
-      signal: controller.signal
-    });
-    if (!response.ok) throw new Error(`Titik tidak ditemukan: ${location.label}`);
-    const results = await response.json();
-    const match = results?.[0];
-    const latitude = Number(match?.lat);
-    const longitude = Number(match?.lon);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      throw new Error(`Titik tidak ditemukan: ${location.label}`);
-    }
-    return { latitude, longitude };
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function importGoogleMapsRoute() {
-  const input = document.getElementById("googleMapsRouteUrl");
-  const button = document.getElementById("importGoogleMapsRouteBtn");
-  if (!input || !button || RouteBuilderEngine.isRoutingBusy) return;
-  RouteBuilderEngine.googleMapsTrackReady = false;
-  button.disabled = true;
-  button.textContent = "Memproses…";
-
-  try {
-    setGoogleMapsRouteStatus("Membaca link Google Maps…", "");
-    const resolvedUrl = await resolveGoogleMapsLink(input.value);
-    const route = parseGoogleMapsDirectionsUrl(resolvedUrl);
-    const coordinates = [];
-    for (let index = 0; index < route.locations.length; index += 1) {
-      const location = route.locations[index];
-      setGoogleMapsRouteStatus(`Mencari titik ${index + 1} dari ${route.locations.length}…`, "");
-      const coordinate = await geocodeGoogleMapsLocation(location);
-      coordinates.push({ ...coordinate, label: location.label });
-    }
-
-    RouteBuilderEngine.isRoutingBusy = true;
-    const routePoints = [];
-    for (let index = 1; index < coordinates.length; index += 1) {
-      setGoogleMapsRouteStatus(`Menyusun segmen ${index} dari ${coordinates.length - 1}…`, "");
-      const from = { lat: coordinates[index - 1].latitude, lon: coordinates[index - 1].longitude };
-      const to = { lat: coordinates[index].latitude, lon: coordinates[index].longitude };
-      const segment = await RouteBuilderEngine.routeBetweenPoints(from, to, false);
-      if (!segment || segment.length < 2) {
-        throw new Error(`Jalur mobil bebas tol segmen ${index} tidak tersedia. Coba lagi atau pindahkan titik perantara.`);
-      }
-      const segmentPoints = index === 1 ? segment : segment.slice(1);
-      segmentPoints.forEach((point) => routePoints.push({
-        latitude: point.lat,
-        longitude: point.lon,
-        elevation: point.ele ?? null,
-        segmentIndex: 0
-      }));
-    }
-    if (routePoints.length < 2) throw new Error("Rute tidak memiliki cukup titik.");
-
-    setGoogleMapsRouteStatus("Mengambil elevasi dan menghitung statistik…", "");
-    await RouteBuilderEngine.fetchReal3DElevations(routePoints);
-    const originLabel = coordinates[0].label.split(",")[0].trim();
-    const destinationLabel = coordinates[coordinates.length - 1].label.split(",")[0].trim();
-    const trackName = `${originLabel} – ${destinationLabel}`.slice(0, 64);
-    const processed = RouteProcessor.process({ trackName, points: routePoints, segmentCount: 1 }, false);
-    if (!processed?.points || processed.points.length < 2) throw new Error("Jalur gagal diproses.");
-
-    setLoadedTrack(processed);
-    RouteBuilderEngine.googleMapsTrackReady = true;
-    const distance = (processed.totalDistanceMeters / 1000).toFixed(2);
-    setGoogleMapsRouteStatus(`Rute siap • ${distance} km • ${processed.points.length} titik`, "success");
-    const previewHint = document.getElementById("routePreviewHint");
-    if (previewHint) previewHint.textContent = `Google Maps • ${trackName}`;
-  } catch (error) {
-    setGoogleMapsRouteStatus(error?.message || "Link Google Maps gagal diproses.", "error");
-  } finally {
-    RouteBuilderEngine.isRoutingBusy = false;
-    button.disabled = false;
-    button.textContent = "Ambil rute";
-  }
 }
 
 function setLoadedTrack(track) {
