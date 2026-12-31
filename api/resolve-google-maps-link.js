@@ -1,21 +1,57 @@
 const MAX_REDIRECTS = 8;
-const REQUEST_TIMEOUT_MS = 8000;
+const REQUEST_TIMEOUT_MS = 10000;
+const MAX_HTML_BYTES = 2_000_000;
 
 function isGoogleHost(hostname) {
   const host = hostname.toLowerCase();
-  const normalized = host.replace(/^(?:www|maps)\./, "");
-  return normalized === "google.com" || /^google\.(?:co\.[a-z]{2}|[a-z]{2,3})$/.test(normalized);
+  const normalized = host.replace(/^(?:www|maps)\\./, "");
+  return normalized === "google.com" || /^google\\.(?:co\\.[a-z]{2}|[a-z]{2,3})$/.test(normalized);
 }
 
 function isAllowedHost(url) {
   const host = url.hostname.toLowerCase();
   if (host === "maps.app.goo.gl") return true;
-  if (host === "goo.gl") return /^\/maps(?:\/|$)/i.test(url.pathname);
+  if (host === "goo.gl") return /^\\/maps(?:\\/|$)/i.test(url.pathname);
   return isGoogleHost(host);
 }
 
 function isDirectionsUrl(url) {
-  return isGoogleHost(url.hostname) && /\/maps\/dir(?:\/|$)/i.test(url.pathname);
+  if (!isGoogleHost(url.hostname)) return false;
+  if (/\\/maps\\/dir(?:\\/|$)/i.test(url.pathname)) return true;
+  const origin = url.searchParams.get("origin") || url.searchParams.get("saddr");
+  const destination = url.searchParams.get("destination") || url.searchParams.get("daddr");
+  return Boolean(origin && destination);
+}
+
+function decodeHtml(value) {
+  return String(value || "")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">");
+}
+
+function extractDirectionsUrl(html, baseUrl) {
+  const candidates = [];
+  const patterns = [
+    /<link\\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/gi,
+    /<meta\\b[^>]*property=["']og:url["'][^>]*content=["']([^"']+)["']/gi,
+    /<meta\\b[^>]*content=["']([^"']+)["'][^>]*property=["']og:url["']/gi,
+    /https?:\\/\\/(?:www\\.|maps\\.)?google\\.[^"'\\s<>\\\\]+/gi,
+    /https?:\\/\\/maps\\.app\\.goo\\.gl\\/[^"'\\s<>\\\\]+/gi
+  ];
+  for (const pattern of patterns) {
+    let match;
+    while ((match = pattern.exec(html)) !== null) candidates.push(match[1] || match[0]);
+  }
+  for (const candidate of candidates) {
+    try {
+      const url = new URL(decodeHtml(candidate).replace(/\\\\u003d/gi, "=").replace(/\\\\u0026/gi, "&"), baseUrl);
+      if (url.protocol === "https:" && isAllowedHost(url) && isDirectionsUrl(url)) return url.toString();
+    } catch (_) {}
+  }
+  return null;
 }
 
 module.exports = async function resolveGoogleMapsLink(req, res) {
@@ -50,7 +86,10 @@ module.exports = async function resolveGoogleMapsLink(req, res) {
       const response = await fetch(currentUrl, {
         method: "GET",
         redirect: "manual",
-        headers: { "User-Agent": "StravaKalcer/1.0 route-link resolver" },
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; StravaKalcer/1.0; route resolver)",
+          "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8"
+        },
         signal: controller.signal
       });
 
@@ -71,9 +110,20 @@ module.exports = async function resolveGoogleMapsLink(req, res) {
       if (isDirectionsUrl(currentUrl)) {
         return res.status(200).json({ url: currentUrl.toString() });
       }
+
+      const contentType = response.headers.get("content-type") || "";
+      if (response.ok && /html|text\\/plain|json/i.test(contentType)) {
+        const declaredLength = Number(response.headers.get("content-length") || 0);
+        if (declaredLength > MAX_HTML_BYTES) break;
+        const html = (await response.text()).slice(0, MAX_HTML_BYTES);
+        const extracted = extractDirectionsUrl(html, currentUrl);
+        if (extracted) return res.status(200).json({ url: extracted });
+      }
       break;
     }
-    return res.status(422).json({ error: "Link pendek tidak memuat rute yang dapat dibaca. Salin ulang link dari menu Bagikan Rute." });
+    return res.status(422).json({
+      error: "Google Maps tidak memberikan detail rute pada link ini. Pastikan yang dibagikan adalah rute dengan titik awal dan tujuan, bukan pin lokasi. Jika masih gagal, kirim link share tersebut untuk pemeriksaan format."
+    });
   } catch (error) {
     const message = error?.name === "AbortError"
       ? "Link Maps terlalu lama direspons. Coba lagi."
