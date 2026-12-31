@@ -116,17 +116,18 @@ object TargetSolver {
         val actualMaxKmh = GeoMath.mpsToKmh(bestSpeeds.maxOrNull() ?: 0.0)
         val bestPaceSec = GeoMath.mpsToPaceSecondsPerKm(bestSpeeds.maxOrNull() ?: 1.0)
         val averageFeasible = abs(bestAvgKmh - targetSpeedKmh) <= if (isCycling) 0.25 else 0.15
-        // A maximum speed is a ceiling, not a requirement to reach that exact peak.
-        val peakFeasible = requestedMax == null || actualMaxKmh <= requestedMax + 0.01
-        val feasible = averageFeasible && peakFeasible
+        // A maximum speed is a hard ceiling, not a requirement to reach that exact peak.
+        val capRespected = requestedMax == null || actualMaxKmh <= requestedMax + 0.01
+        val averageWithinCeiling = requestedMax == null || targetSpeedKmh <= requestedMax + 0.01
+        val feasible = averageFeasible && capRespected && averageWithinCeiling
 
         val note = when {
-            requestedMax != null && targetSpeedKmh > requestedMax + 0.05 ->
-                "Average speed target (${"%.1f".format(targetSpeedKmh)} km/h) exceeds the requested maximum speed (${"%.1f".format(requestedMax)} km/h). The maximum-speed ceiling was preserved."
+            !averageWithinCeiling ->
+                "Average speed target exceeds the requested maximum-speed ceiling. The ceiling was preserved."
             !averageFeasible ->
-                "Requested average speed is not feasible under the route and maximum-speed constraints. Closest valid solution: ${"%.1f".format(bestAvgKmh)} km/h."
-            requestedMax != null && !peakFeasible ->
-                "Average speed was achieved, but the route cannot reach the requested peak speed. The maximum-speed ceiling was preserved."
+                "Requested average speed is not feasible under the route and maximum-speed constraints. The closest valid solution was applied."
+            !capRespected ->
+                "Generated speed exceeded the requested maximum-speed ceiling."
             else ->
                 "Average-speed target achieved within tolerance; requested maximum speed is enforced as a hard ceiling."
         }
