@@ -378,9 +378,8 @@ const DEVICE_PROFILES = [
   // Use FIT Development manufacturer and preserve the XOSS identity in product_name.
   { id: "xoss_sprint", manufacturer: "XOSS", modelName: "SPRINT", fitProductName: "SPRINT", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 255, fitProdId: 0, barometric: true, power: true, swVer: 100 },
 
-  // 8. iGPSPORT BSC200S — dedicated GPS bike computer profile.
-  // FIT manufacturer enum is not verified; use Development ID (255), not a guessed vendor ID.
-  { id: "igpsport_bsc200s", manufacturer: "iGPSPORT", modelName: "BSC200S", fitProductName: "iGPSPORT BSC200S", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 255, fitProdId: 0, barometric: true, power: true, swVer: 100 },
+  // 8. iGPSPORT BSC200S — values verified against the user-provided original FIT file.
+  { id: "igpsport_bsc200s", manufacturer: "iGPSPORT", modelName: "BSC200S", fitProductName: "iGPSPORT BSC200S", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 115, fitProdId: 202, barometric: true, power: true, swVer: 1.30 },
 
   // 9. Magene Series (fitMfrId: 107 — Magene)
   { id: "magene_c606", manufacturer: "Magene", modelName: "C606 Smart Touch GPS", fitProductName: "Magene C606", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 107, fitProdId: 606, barometric: true, power: true, swVer: 136 },
