@@ -318,7 +318,7 @@ const ACTIVITY_PROFILES = [
    ---------------------------------------------------------------------------- */
 const DEVICE_PROFILES = [
   // ==========================================================================
-  // PART A: CYCLOCOMP — 48 FAMOUS GPS BIKE COMPUTERS (FOR CYCLING)
+  // PART A: CYCLOCOMP — 49 GPS BIKE COMPUTER PROFILES (FOR CYCLING)
   // ==========================================================================
 
   // 1. Garmin Edge Series (fitMfrId: 1 — Official @garmin/fitsdk garmin_product IDs)
@@ -373,13 +373,18 @@ const DEVICE_PROFILES = [
   { id: "igpsport_bsc300", manufacturer: "iGPSPORT", modelName: "BSC300 Color Map GPS", fitProductName: "iGPSPORT BSC300", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 115, fitProdId: 300, barometric: true, power: true, swVer: 145 },
   { id: "igpsport_bsc200", manufacturer: "iGPSPORT", modelName: "BSC200 Smart Bike Computer", fitProductName: "iGPSPORT BSC200", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 115, fitProdId: 200, barometric: true, power: true, swVer: 138 },
 
-  // 7. Magene Series (fitMfrId: 107 — Magene)
+  // 7. XOSS — generic profile for XOSS cycling computers.
+  // XOSS does not have a verified public FIT manufacturer/product enum mapping.
+  // Use FIT Development manufacturer and preserve the XOSS identity in product_name.
+  { id: "xoss_all_device", manufacturer: "XOSS", modelName: "ALL DEVICE", fitProductName: "XOSS ALL DEVICE", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 255, fitProdId: 0, barometric: true, power: true, swVer: 100 },
+
+  // 8. Magene Series (fitMfrId: 107 — Magene)
   { id: "magene_c606", manufacturer: "Magene", modelName: "C606 Smart Touch GPS", fitProductName: "Magene C606", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 107, fitProdId: 606, barometric: true, power: true, swVer: 136 },
   { id: "magene_c506", manufacturer: "Magene", modelName: "C506 Color GPS", fitProductName: "Magene C506", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 107, fitProdId: 506, barometric: true, power: true, swVer: 122 },
   { id: "magene_c406_pro", manufacturer: "Magene", modelName: "C406 Pro", fitProductName: "Magene C406 Pro", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 107, fitProdId: 407, barometric: true, power: true, swVer: 130 },
   { id: "magene_c406", manufacturer: "Magene", modelName: "C406 Aero GPS", fitProductName: "Magene C406", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 107, fitProdId: 406, barometric: false, power: true, swVer: 118 },
 
-  // 8. Sigma, Stages, Giant, Lezyne, Coospo, Cycplus, Geoid (Official FIT Manufacturer IDs)
+  // 9. Sigma, Stages, Giant, Lezyne, Coospo, Cycplus, Geoid (Official FIT Manufacturer IDs)
   { id: "sigma_rox_12_1", manufacturer: "Sigma", modelName: "ROX 12.1 EVO", fitProductName: "SIGMA ROX 12.1 EVO", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 70, fitProdId: 121, barometric: true, power: true, swVer: 210 },
   { id: "sigma_rox_11_1", manufacturer: "Sigma", modelName: "ROX 11.1 EVO", fitProductName: "SIGMA ROX 11.1 EVO", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 70, fitProdId: 111, barometric: true, power: true, swVer: 204 },
   { id: "stages_dash_l200", manufacturer: "Stages", modelName: "Dash L200", fitProductName: "Stages Dash L200", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 69, fitProdId: 200, barometric: true, power: true, swVer: 320 },
