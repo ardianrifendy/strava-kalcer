@@ -376,7 +376,7 @@ const DEVICE_PROFILES = [
   // 7. XOSS — generic profile for XOSS cycling computers.
   // XOSS does not have a verified public FIT manufacturer/product enum mapping.
   // Use FIT Development manufacturer and preserve the XOSS identity in product_name.
-  { id: "xoss_all_device", manufacturer: "XOSS", modelName: "ALL DEVICE", fitProductName: "XOSS ALL DEVICE", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 255, fitProdId: 0, barometric: true, power: true, swVer: 100 },
+  { id: "xoss_sprint", manufacturer: "XOSS", modelName: "SPRINT", fitProductName: "SPRINT", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 255, fitProdId: 0, barometric: true, power: true, swVer: 100 },
 
   // 8. Magene Series (fitMfrId: 107 — Magene)
   { id: "magene_c606", manufacturer: "Magene", modelName: "C606 Smart Touch GPS", fitProductName: "Magene C606", deviceType: "CYCLOCOMP", category: "BIKE_COMPUTER", supportedSports: ["CYCLING"], fitMfrId: 107, fitProdId: 606, barometric: true, power: true, swVer: 136 },
