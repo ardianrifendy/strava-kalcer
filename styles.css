@@ -2635,3 +2635,27 @@ a.glass-btn-primary svg,
     font-size: 21px;
   }
 }
+
+
+/* Intro screen: remove duplicate brand and step captions; retain compact brand mark. */
+#book-page-1 .hero-eyebrow { display: none; }
+body:has(#book-page-1.active) .header-step-indicator { display: none; }
+body:has(#book-page-1.active) .header-brand { min-width: 24px; }
+body:has(#book-page-1.active) .header-brand .brand-info { display: none; }
+/* Repair visibility for the Suunto wordmark and Wahoo device mark. */
+.intro-device-brands img[alt="Suunto"] {
+  width: 104px;
+  height: 28px;
+  max-width: 104px;
+  object-fit: contain;
+}
+.intro-device-brands img[alt="Wahoo"] {
+  width: 32px;
+  height: 32px;
+  max-width: 32px;
+  object-fit: contain;
+}
+@media (max-width: 480px) {
+  .intro-device-brands img[alt="Suunto"] { width: 88px; height: 26px; }
+  .intro-device-brands img[alt="Wahoo"] { width: 30px; height: 30px; }
+}
