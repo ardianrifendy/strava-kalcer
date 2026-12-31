@@ -86,7 +86,7 @@ public struct ArchivedActivity: Identifiable, Codable, Hashable {
 @Observable
 public final class AppViewModel {
     public var currentScreen: AppScreen = .home
-    public var appTheme: AppTheme = .dark
+    public var appTheme: AppTheme = .system
     
     // Athlete Profile (Signature Strava Look)
     public var athleteName: String = "Ardian Rifendy"
