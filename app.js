@@ -1378,10 +1378,8 @@ const SimulationEngine = {
       }
     }
 
-    // Ensure diagnostic arrays are always populated, including at boundary cases.
-    if (bestBase !== targetAvgKmh || !Number.isFinite(baselineSpeeds[0])) {
-      buildCandidateSpeeds(bestBase, true);
-    }
+    // Populate diagnostic arrays for the actual winning effort.
+    buildCandidateSpeeds(bestBase, true);
     // No post-solver global speed multiplier: it could violate the user's cap.
     finalSpeeds = Float64Array.from(finalSpeeds, value =>
       Math.max(minSpeedBound, Math.min(speedCeiling, value))
