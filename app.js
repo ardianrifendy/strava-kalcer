@@ -3173,10 +3173,12 @@ const BookFlow = {
     if (descEl) descEl.textContent = info.desc;
     if (fillEl) fillEl.style.width = `${(pageNum / this.totalPages) * 100}%`;
 
-    // Sticky Bottom Bar: Completely hidden on Page 1 (Pengenalan) so only 1 button exists
+    // Keep the mobile/desktop bottom navigation state in sync with the active wizard page.
     const bottomBar = document.getElementById("glassBottomBar");
     if (bottomBar) {
-      bottomBar.style.display = pageNum === 1 ? "none" : "block";
+      const isVisible = pageNum !== 1;
+      bottomBar.hidden = !isVisible;
+      bottomBar.setAttribute("aria-hidden", String(!isVisible));
     }
 
     const backBtn = document.getElementById("bottomBackBtn");
