@@ -86,7 +86,9 @@ fun ActivitySettingsScreen(
             profile = selectedProfile,
             targetAverageSpeedKmh = if (selectedSport == SportType.CYCLING) targetSpeedKmh else null,
             targetAveragePaceSecondsPerKm = if (selectedSport == SportType.RUNNING) targetPaceSec else null,
-            requestedMaxSpeedKmh = if (enableMaxSpeed && selectedSport == SportType.CYCLING) requestedMaxSpeedKmh else null,
+            requestedMaxSpeedKmh = if (enableMaxSpeed && selectedSport == SportType.CYCLING) {
+                maxOf(requestedMaxSpeedKmh, targetSpeedKmh, 35.0)
+            } else null,
             smartStopPreset = selectedStopPreset,
             startEpochMillis = startEpochMillis,
             hrConfig = currentSettings.hrConfig.copy(
