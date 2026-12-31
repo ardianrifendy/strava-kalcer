@@ -526,18 +526,18 @@ body {
 }
 .intro-device-brands img {
   display: block;
-  width: auto;
-  height: 25px;
-  max-width: 112px;
+  width: 112px;
+  height: 28px;
+  max-width: 100%;
   object-fit: contain;
   object-position: center;
   opacity: .9;
 }
-.intro-device-brands img[alt="COROS"] { max-width: 104px; }
-.intro-device-brands img[alt="Suunto"] { max-width: 96px; }
-.intro-device-brands img[alt="Apple Watch"] { max-width: 112px; }
-.intro-device-brands img[alt="Wahoo"] { max-width: 94px; }
-.intro-device-brands img[alt="Amazfit"] { max-width: 104px; }
+/* Remove the square app-icon frame baked into the Wahoo asset. */
+.intro-device-brands img[alt="Wahoo"] {
+  object-fit: cover;
+  clip-path: inset(0 18% 0 18%);
+}
 #book-page-1 .page-content {
   width: min(100%, 720px);
   margin-inline: auto;
