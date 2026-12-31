@@ -18,13 +18,11 @@ data class TargetSolverResult(
 )
 
 object TargetSolver {
-
     private const val CYCLING_TOLERANCE_KMH = 0.2
-    private const val RUNNING_TOLERANCE_SEC_PER_KM = 3.0
 
     /**
-     * Solves for the target average speed or pace using a terrain-preserving root finder.
-     * Preserves relative gradient and terrain variations while tuning base effort.
+     * Solves the average target while enforcing requestedMaxSpeedKmh as a
+     * hard upper bound on every generated cycling speed point.
      */
     fun solve(
         track: RouteTrack,
@@ -32,18 +30,28 @@ object TargetSolver {
         downhillCandidate: DownhillCandidate?
     ): TargetSolverResult {
         val n = track.points.size
+        if (n == 0) {
+            return TargetSolverResult(
+                solvedSpeedsMps = doubleArrayOf(),
+                iterations = 0,
+                targetFeasible = false,
+                feasibilityNote = "Route has no trackpoints.",
+                requestedTargetText = "-",
+                achievedTargetText = "-",
+                requestedMaxOrBestText = null,
+                achievedMaxOrBestText = null
+            )
+        }
+
         val dists = DoubleArray(n) { track.points[it].segmentDistanceMeters }
         val grads = DoubleArray(n) { track.points[it].smoothedGradient }
         val totalDistance = track.totalDistanceMeters
         val params = settings.activeProfileParams
-
         val isCycling = settings.sport == SportType.CYCLING
 
-        // Feasibility bounds for base flat cruising effort (in m/s)
         val (minEffortMps, maxEffortMps) = if (isCycling) {
-            Pair(GeoMath.kmhToMps(10.0), GeoMath.kmhToMps(55.0))
+            Pair(GeoMath.kmhToMps(5.0), GeoMath.kmhToMps(95.0))
         } else {
-            // Running: 10:00 min/km (1.67 mps) to 2:45 min/km (6.06 mps)
             Pair(1.67, 6.06)
         }
 
@@ -54,109 +62,108 @@ object TargetSolver {
             GeoMath.mpsToKmh(GeoMath.paceSecondsPerKmToMps(paceSec))
         }
 
+        val requestedMax = if (isCycling) settings.requestedMaxSpeedKmh?.takeIf { it > 0.0 } else null
+
         var lowEffort = minEffortMps
         var highEffort = maxEffortMps
-        var bestEffort = (lowEffort + highEffort) / 2.0
         var bestSpeeds = DoubleArray(n)
         var bestAvgKmh = 0.0
         var iterations = 0
-        var targetFeasible = true
-        var note = "Target average achieved within realistic terrain parameters."
+        var bestDiff = Double.POSITIVE_INFINITY
 
-        // Evaluate extreme bounds to check feasibility
-        val maxFeasibleAvgKmh = evaluateAverageKmh(
-            maxEffortMps, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings
-        ).second
-        val minFeasibleAvgKmh = evaluateAverageKmh(
-            minEffortMps, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings
-        ).second
+        val minFeasible = evaluateAverageKmh(
+            minEffortMps, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings, requestedMax
+        )
+        val maxFeasible = evaluateAverageKmh(
+            maxEffortMps, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings, requestedMax
+        )
 
-        if (targetSpeedKmh > maxFeasibleAvgKmh + 0.1) {
-            targetFeasible = false
-            note = if (isCycling) {
-                "Requested target (${"%.1f".format(targetSpeedKmh)} km/h) exceeds physical limit for this route terrain (maximum feasible: ${"%.1f".format(maxFeasibleAvgKmh)} km/h)."
-            } else {
-                val reqPace = GeoMath.formatPace(GeoMath.mpsToPaceSecondsPerKm(GeoMath.kmhToMps(targetSpeedKmh)))
-                val maxPace = GeoMath.formatPace(GeoMath.mpsToPaceSecondsPerKm(GeoMath.kmhToMps(maxFeasibleAvgKmh)))
-                "Requested pace ($reqPace min/km) exceeds aerobic limit for this route terrain (maximum feasible: $maxPace min/km)."
-            }
-            bestEffort = maxEffortMps
-            val (sp, avg) = evaluateAverageKmh(
-                bestEffort, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings
-            )
-            bestSpeeds = sp
-            bestAvgKmh = avg
+        if (targetSpeedKmh <= minFeasible.second) {
+            bestSpeeds = minFeasible.first
+            bestAvgKmh = minFeasible.second
+            bestDiff = abs(bestAvgKmh - targetSpeedKmh)
             iterations = 1
-        } else if (targetSpeedKmh < minFeasibleAvgKmh - 0.1) {
-            targetFeasible = false
-            note = "Requested target is below minimum steady movement threshold."
-            bestEffort = minEffortMps
-            val (sp, avg) = evaluateAverageKmh(
-                bestEffort, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings
-            )
-            bestSpeeds = sp
-            bestAvgKmh = avg
+        } else if (targetSpeedKmh >= maxFeasible.second) {
+            bestSpeeds = maxFeasible.first
+            bestAvgKmh = maxFeasible.second
+            bestDiff = abs(bestAvgKmh - targetSpeedKmh)
             iterations = 1
         } else {
-            // Binary search to find base effort achieving target within tolerance
-            val toleranceKmh = if (isCycling) CYCLING_TOLERANCE_KMH else 0.15
-            for (iter in 1..25) {
-                iterations = iter
+            repeat(42) {
+                iterations++
                 val midEffort = (lowEffort + highEffort) / 2.0
                 val (speeds, avgKmh) = evaluateAverageKmh(
-                    midEffort, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings
+                    midEffort, grads, dists, totalDistance, isCycling, params, downhillCandidate, settings, requestedMax
                 )
-                bestSpeeds = speeds
-                bestAvgKmh = avgKmh
-
-                val diff = avgKmh - targetSpeedKmh
-                if (abs(diff) <= toleranceKmh) {
-                    break
+                val diff = abs(avgKmh - targetSpeedKmh)
+                if (diff < bestDiff) {
+                    bestDiff = diff
+                    bestSpeeds = speeds
+                    bestAvgKmh = avgKmh
                 }
-                if (diff < 0) {
-                    lowEffort = midEffort
-                } else {
-                    highEffort = midEffort
-                }
+                if (diff <= if (isCycling) CYCLING_TOLERANCE_KMH else 0.15) return@repeat
+                if (avgKmh < targetSpeedKmh) lowEffort = midEffort else highEffort = midEffort
             }
         }
 
-        // Requested max speed / best pace analysis
-        val maxSpeedAchievedKmh = GeoMath.mpsToKmh(bestSpeeds.maxOrNull() ?: 0.0)
-        val bestPaceAchievedSec = GeoMath.mpsToPaceSecondsPerKm(bestSpeeds.maxOrNull() ?: 1.0)
+        // Final defensive clamp; no later smoothing or processing may exceed the user cap.
+        if (requestedMax != null) {
+            val capMps = GeoMath.kmhToMps(requestedMax)
+            for (i in bestSpeeds.indices) bestSpeeds[i] = min(bestSpeeds[i], capMps)
+            bestAvgKmh = averageSpeedKmh(bestSpeeds, dists, totalDistance)
+        }
+
+        val actualMaxKmh = GeoMath.mpsToKmh(bestSpeeds.maxOrNull() ?: 0.0)
+        val bestPaceSec = GeoMath.mpsToPaceSecondsPerKm(bestSpeeds.maxOrNull() ?: 1.0)
+        val averageFeasible = abs(bestAvgKmh - targetSpeedKmh) <= if (isCycling) 0.25 else 0.15
+        val peakFeasible = requestedMax == null || (
+            downhillCandidate != null &&
+            actualMaxKmh >= min(requestedMax, downhillCandidate.achievableMaxSpeedKmh) - 0.6
+        )
+        val feasible = averageFeasible && (requestedMax == null || peakFeasible)
+
+        val note = when {
+            requestedMax != null && targetSpeedKmh > requestedMax + 0.05 ->
+                "Average speed target (${"%.1f".format(targetSpeedKmh)} km/h) exceeds the requested maximum speed (${"%.1f".format(requestedMax)} km/h). The maximum-speed ceiling was preserved."
+            !averageFeasible ->
+                "Requested average speed is not feasible under the route and maximum-speed constraints. Closest valid solution: ${"%.1f".format(bestAvgKmh)} km/h."
+            requestedMax != null && !peakFeasible ->
+                "Average speed was achieved, but the route cannot reach the requested peak speed. The maximum-speed ceiling was preserved."
+            else ->
+                "Average-speed target achieved within tolerance; requested maximum speed is enforced as a hard ceiling."
+        }
 
         val requestedTargetText = if (isCycling) {
             "${"%.1f".format(targetSpeedKmh)} km/h"
         } else {
             "${GeoMath.formatPace(settings.targetAveragePaceSecondsPerKm ?: 330.0)} min/km"
         }
-
         val achievedTargetText = if (isCycling) {
             "${"%.1f".format(bestAvgKmh)} km/h"
         } else {
             val achievedPace = GeoMath.mpsToPaceSecondsPerKm(GeoMath.kmhToMps(bestAvgKmh))
             "${GeoMath.formatPace(achievedPace)} min/km"
         }
-
-        val (requestedMaxOrBestText, achievedMaxOrBestText) = if (isCycling) {
-            val req = settings.requestedMaxSpeedKmh?.let { "${"%.1f".format(it)} km/h" }
-            val ach = "${"%.1f".format(maxSpeedAchievedKmh)} km/h"
-            Pair(req, ach)
+        val requestedMaxText = if (isCycling) {
+            requestedMax?.let { "${"%.1f".format(it)} km/h" }
         } else {
-            val req = settings.requestedBestPaceSecondsPerKm?.let { "${GeoMath.formatPace(it)} min/km" }
-            val ach = "${GeoMath.formatPace(bestPaceAchievedSec)} min/km"
-            Pair(req, ach)
+            settings.requestedBestPaceSecondsPerKm?.let { "${GeoMath.formatPace(it)} min/km" }
+        }
+        val achievedMaxText = if (isCycling) {
+            "${"%.1f".format(actualMaxKmh)} km/h"
+        } else {
+            "${GeoMath.formatPace(bestPaceSec)} min/km"
         }
 
         return TargetSolverResult(
             solvedSpeedsMps = bestSpeeds,
             iterations = iterations,
-            targetFeasible = targetFeasible,
+            targetFeasible = feasible,
             feasibilityNote = note,
             requestedTargetText = requestedTargetText,
             achievedTargetText = achievedTargetText,
-            requestedMaxOrBestText = requestedMaxOrBestText,
-            achievedMaxOrBestText = achievedMaxOrBestText
+            requestedMaxOrBestText = requestedMaxText,
+            achievedMaxOrBestText = achievedMaxText
         )
     }
 
@@ -168,12 +175,11 @@ object TargetSolver {
         isCycling: Boolean,
         params: ProfileParameters,
         downhillCandidate: DownhillCandidate?,
-        settings: SimulationSettings
+        settings: SimulationSettings,
+        requestedMaxKmh: Double?
     ): Pair<DoubleArray, Double> {
-        val n = grads.size
-        val rawSpeeds = DoubleArray(n)
-
-        for (i in 0 until n) {
+        val rawSpeeds = DoubleArray(grads.size)
+        for (i in grads.indices) {
             rawSpeeds[i] = if (isCycling) {
                 CyclingSimulationEngine.computeTerrainSpeedMps(grads[i], baseEffortMps, params)
             } else {
@@ -181,39 +187,41 @@ object TargetSolver {
             }
         }
 
-        // Apply requested max speed or best pace on downhill candidate if applicable
         if (downhillCandidate != null) {
-            if (isCycling && settings.requestedMaxSpeedKmh != null) {
-                val reqMax = settings.requestedMaxSpeedKmh
-                val achievable = min(reqMax, downhillCandidate.achievableMaxSpeedKmh)
-                CyclingSimulationEngine.applyMaxSpeedOpportunity(rawSpeeds, dists, downhillCandidate, achievable)
+            if (isCycling && requestedMaxKmh != null) {
+                val routePotentialKmh = min(requestedMaxKmh, downhillCandidate.achievableMaxSpeedKmh)
+                CyclingSimulationEngine.applyMaxSpeedOpportunity(rawSpeeds, dists, downhillCandidate, routePotentialKmh)
             } else if (!isCycling && settings.requestedBestPaceSecondsPerKm != null) {
-                val reqPace = settings.requestedBestPaceSecondsPerKm
-                RunningSimulationEngine.applyBestPaceOpportunity(rawSpeeds, downhillCandidate, reqPace)
+                RunningSimulationEngine.applyBestPaceOpportunity(
+                    rawSpeeds, downhillCandidate, settings.requestedBestPaceSecondsPerKm
+                )
             }
         }
 
-        // Apply dynamic smoothing
         val smoothed = if (isCycling) {
             CyclingSimulationEngine.smoothSpeeds(rawSpeeds, dists, params)
         } else {
             RunningSimulationEngine.smoothSpeeds(rawSpeeds, dists, params)
         }
 
-        // Compute moving time
+        // Clamp after smoothing because momentum carry can otherwise exceed the input ceiling.
+        val hardCapMps = requestedMaxKmh?.let { GeoMath.kmhToMps(it) }
+        if (hardCapMps != null) {
+            for (i in smoothed.indices) smoothed[i] = min(smoothed[i], hardCapMps)
+        }
+
+        return Pair(smoothed, averageSpeedKmh(smoothed, dists, totalDistanceMeters))
+    }
+
+    private fun averageSpeedKmh(
+        speedsMps: DoubleArray,
+        distancesMeters: DoubleArray,
+        totalDistanceMeters: Double
+    ): Double {
         var movingTimeSec = 0.0
-        for (i in 1 until n) {
-            val d = dists[i]
-            val s = max(0.5, smoothed[i])
-            movingTimeSec += d / s
+        for (i in 1 until speedsMps.size) {
+            movingTimeSec += distancesMeters[i] / max(0.5, speedsMps[i])
         }
-
-        val avgKmh = if (movingTimeSec > 0.0) {
-            (totalDistanceMeters / movingTimeSec) * 3.6
-        } else {
-            0.0
-        }
-
-        return Pair(smoothed, avgKmh)
+        return if (movingTimeSec > 0.0) (totalDistanceMeters / movingTimeSec) * 3.6 else 0.0
     }
 }
