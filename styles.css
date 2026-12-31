@@ -513,16 +513,16 @@ body {
   text-align: center;
 }
 .intro-device-brands {
-  width: min(100%, 520px);
+  width: min(100%, 540px);
   margin: 18px auto 0;
-  padding-top: 14px;
+  padding-top: 16px;
   border-top: 1px solid var(--border-specular);
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  justify-content: space-around;
-  gap: 14px;
-  flex-wrap: wrap;
-  color: var(--text-tertiary);
+  justify-items: center;
+  column-gap: 24px;
+  row-gap: 18px;
 }
 .intro-device-brands img {
   display: block;
@@ -531,10 +531,13 @@ body {
   max-width: 112px;
   object-fit: contain;
   object-position: center;
-  opacity: .88;
+  opacity: .9;
 }
 .intro-device-brands img[alt="COROS"] { max-width: 104px; }
-.intro-device-brands img[alt="Suunto"] { max-width: 92px; }
+.intro-device-brands img[alt="Suunto"] { max-width: 96px; }
+.intro-device-brands img[alt="Apple Watch"] { max-width: 112px; }
+.intro-device-brands img[alt="Wahoo"] { max-width: 94px; }
+.intro-device-brands img[alt="Amazfit"] { max-width: 104px; }
 #book-page-1 .page-content {
   width: min(100%, 720px);
   margin-inline: auto;
@@ -558,7 +561,7 @@ body {
   #book-page-1 .intro-hero { padding: 26px 18px 18px; }
   .intro-route-art { height: 150px; }
   .intro-feature { font-size: 11px; }
-  .intro-device-brands { gap: 10px; margin-top: 14px; }
+  .intro-device-brands { column-gap: 12px; row-gap: 14px; margin-top: 14px; }
   .brand-garmin { font-size: 11px; }
   .brand-coros { font-size: 13px; }
   .brand-wahoo { font-size: 11px; }
