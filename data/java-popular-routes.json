@@ -359,6 +359,96 @@
           "gpxUrl": "https://siksorogo.id/gpx/",
           "status": "gpx_download_page_available",
           "notes": "Official GPX landing page exposes download links. Elevation gain not confirmed on this landing page."
+        },
+        {
+          "id": "trd-butterfly-loop-mojokerto-216",
+          "name": "Butterfly Loop",
+          "region": "Claket-Pacet, Mojokerto, Jawa Timur",
+          "distanceKm": 21.6,
+          "elevationGainM": 822,
+          "terrain": "road_loop",
+          "popularity": {
+            "sourceMetric": "page_views",
+            "value": 456
+          },
+          "sourceUrl": "https://rutegpx.com/gpx/butterfly-loop-d5c723",
+          "sourceName": "RuteGPX.com",
+          "sourceRouteId": null,
+          "gpxUrl": "https://rutegpx.com/gpx/butterfly-loop-d5c723",
+          "status": "gpx_download_page_available",
+          "notes": "Halaman sumber menyebut 11.932 track points dan file GPX 922 KB; unduhan langsung belum diekstrak/diverifikasi. Judul rute menyebut Loop, tetapi field Loop halaman menunjukkan tidak; validasi closure track diperlukan sebelum diperlakukan sebagai loop."
+        },
+        {
+          "id": "trd-butterfly-loop-pacet-210",
+          "name": "Butterfly Loop Pacet",
+          "region": "Pacet, Mojokerto, Jawa Timur",
+          "distanceKm": 21,
+          "elevationGainM": 1212,
+          "terrain": "mixed_road_loop",
+          "popularity": {
+            "sourceMetric": "page_views",
+            "value": 248
+          },
+          "sourceUrl": "https://rutegpx.com/gpx/butterfly-loop-pacet-810bea",
+          "sourceName": "RuteGPX.com",
+          "sourceRouteId": null,
+          "gpxUrl": "https://rutegpx.com/gpx/butterfly-loop-pacet-810bea",
+          "status": "gpx_download_page_available",
+          "notes": "Halaman menyebut 3.484 track points, file GPX 351 KB, 41 unduhan, dan Loop=Ya. Bukan entri identik dengan Butterfly Loop 21,6 km."
+        },
+        {
+          "id": "trd-ring-penanggungan-puncak-rutegpx",
+          "name": "Ring Of Penanggungan + Puncak",
+          "region": "Gunung Penanggungan, Mojokerto, Jawa Timur",
+          "distanceKm": 39.4,
+          "elevationGainM": 2197,
+          "terrain": "mixed_road_mountain_trail",
+          "popularity": {
+            "sourceMetric": "page_views",
+            "value": 2
+          },
+          "sourceUrl": "https://rutegpx.com/gpx/ring-of-penanggungan-puncak-3da4c3",
+          "sourceName": "RuteGPX.com",
+          "sourceRouteId": null,
+          "gpxUrl": "https://rutegpx.com/gpx/ring-of-penanggungan-puncak-3da4c3",
+          "status": "gpx_download_page_available",
+          "notes": "Kategori sumber Road Run & Trail Run; 6.861 track points, file 689 KB. Sumber menandai bukan loop; elevation 0 m minimum perlu diperiksa terhadap geometri dan datum GPS."
+        },
+        {
+          "id": "trd-ring-penanggungan-wikiloc",
+          "name": "Ring Of Penanggungan",
+          "region": "Penanggungan, Mojokerto, Jawa Timur",
+          "distanceKm": 44.41,
+          "elevationGainM": 823,
+          "terrain": "mountain_trail",
+          "popularity": {
+            "sourceMetric": "community_route_listing",
+            "value": null
+          },
+          "sourceUrl": "https://www.wikiloc.com/ hiking-trails/",
+          "sourceName": "Wikiloc",
+          "sourceRouteId": null,
+          "gpxUrl": null,
+          "status": "metadata_only",
+          "notes": "Wikiloc listing names route exactly Ring Of Penanggungan, distance 44.41 km and +823 m; not the same geometry/profile as RuteGPX Ring Of Penanggungan + Puncak. Exact route detail URL not resolved."
+        },
+        {
+          "id": "trd-ring-arjuno-by-latber",
+          "name": "Ring Of Arjuno by Latber",
+          "region": "Pasuruan-Arjuno, Jawa Timur",
+          "distanceKm": 111.9,
+          "elevationGainM": 2676,
+          "terrain": "mixed_road_trail_loop",
+          "popularity": {
+            "sourceMetric": "page_views",
+            "value": 1
+          },
+          "sourceUrl": "https://rutegpx.com/gpx/ring-of-arjuno-by-latber-9e3014",
+          "sourceName": "RuteGPX.com",
+          "sourceRouteId": null,
+          "gpxUrl": "https://rutegpx.com/gpx/ring-of-arjuno-by-latber-9e3014",
+          "status": "gpx_download_page_available",
+          "notes": "Kategori sumber Road Run Ultra; 2.211 track points, file 195 KB; halaman menandai Loop=Ya dan memuat pembagian segmen/WS. GPX belum diekstrak dan diverifikasi."
         }
       ]
     },
@@ -754,6 +844,31 @@
     {
       "name": "Siksorogo Lawu Ultra - official GPX landing page",
       "url": "https://siksorogo.id/gpx/",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "RuteGPX - Butterfly Loop",
+      "url": "https://rutegpx.com/gpx/butterfly-loop-d5c723",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "RuteGPX - Butterfly Loop Pacet",
+      "url": "https://rutegpx.com/gpx/butterfly-loop-pacet-810bea",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "RuteGPX - Ring Of Penanggungan + Puncak",
+      "url": "https://rutegpx.com/gpx/ring-of-penanggungan-puncak-3da4c3",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "Wikiloc - Ring Of Penanggungan listing",
+      "url": "https://www.wikiloc.com/",
+      "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "RuteGPX - Ring Of Arjuno by Latber",
+      "url": "https://rutegpx.com/gpx/ring-of-arjuno-by-latber-9e3014",
       "accessedAt": "2026-12-31"
     }
   ]
