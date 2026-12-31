@@ -283,25 +283,25 @@
         <div class="glass-card telemetry-summary-card" id="activeRouteCard">
           <div class="card-title-row">
             <span class="card-heading">Ringkasan rute</span>
-            <span class="status-pill pill-green" id="routeStatusBadge">TERSEDIA</span>
+            <span class="status-pill pill-green" id="routeStatusBadge">MENUNGGU GPX</span>
           </div>
-          <div class="track-name-display" id="activeTrackName">Dago Pakar Scenic Climb &amp; Descent Loop</div>
+          <div class="track-name-display" id="activeTrackName">Belum ada GPX yang dimuat</div>
 
           <div class="metrics-grid-apple">
             <div class="metric-cell">
-              <div class="metric-value-large"><span id="routeDistVal">7.32</span> <span class="metric-unit">km</span></div>
+              <div class="metric-value-large"><span id="routeDistVal">—</span> <span class="metric-unit">km</span></div>
               <div class="metric-caption">Jarak Total</div>
             </div>
             <div class="metric-cell">
-              <div class="metric-value-large"><span id="routeGainVal">224</span> <span class="metric-unit">m</span></div>
+              <div class="metric-value-large"><span id="routeGainVal">—</span> <span class="metric-unit">m</span></div>
               <div class="metric-caption">Elevasi Naik</div>
             </div>
             <div class="metric-cell">
-              <div class="metric-value-large"><span id="routeLossVal">224</span> <span class="metric-unit">m</span></div>
+              <div class="metric-value-large"><span id="routeLossVal">—</span> <span class="metric-unit">m</span></div>
               <div class="metric-caption">Elevasi Turun</div>
             </div>
             <div class="metric-cell">
-              <div class="metric-value-large"><span id="routeMaxGrade">8.4</span> <span class="metric-unit">%</span></div>
+              <div class="metric-value-large"><span id="routeMaxGrade">—</span> <span class="metric-unit">%</span></div>
               <div class="metric-caption">Gradien Maks</div>
             </div>
           </div>
@@ -309,7 +309,7 @@
           <div class="route-preview-block" style="margin-top:16px;">
             <div class="elevation-curve-header" style="margin-bottom:6px;">
               <span class="form-label" style="margin:0;">Peta rute</span>
-              <span class="route-preview-hint" id="routePreviewHint">Rute aktif</span>
+              <span class="route-preview-hint" id="routePreviewHint">Impor GPX atau buat rute untuk menampilkan peta</span>
             </div>
             <div id="routeOverviewLeafletMap" role="img" aria-label="Pratinjau peta rute"></div>
           </div>
@@ -339,7 +339,7 @@
           </div>
 
           <div class="route-aux-meta" style="margin-top: 12px; font-size: 12.5px; color: var(--text-secondary);">
-            Koordinat Titik: <strong id="routePointCount">142</strong> titik | Sumber Ketinggian: <strong id="eleSourceBadge">Satelit 3D DEM</strong>
+            Koordinat Titik: <strong id="routePointCount">—</strong> titik | Sumber Ketinggian: <strong id="eleSourceBadge">Satelit 3D DEM</strong>
           </div>
         </div>
 
@@ -985,6 +985,6 @@
     <button id="langIdBtn"></button>
   </div>
 
-  <script src="app.js?v=20261231-hide-popular-tab-no-default-route"></script>
+  <script src="app.js?v=20261231-empty-route-until-user-input"></script>
 </body>
 </html>
