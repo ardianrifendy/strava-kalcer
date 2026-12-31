@@ -429,83 +429,96 @@ body {
 }
 
 /* ============================================================================
-   HALAMAN 1: HERO & FEATURES
+   HALAMAN 1: INTRODUCTION
    ============================================================================ */
-.hero-card {
-  padding: 28px 22px;
-  text-align: left;
-}
-
-.hero-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-strava);
-  margin-bottom: 8px;
-}
-
-.hero-title {
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  color: var(--text-primary);
-  margin-bottom: 12px;
-}
-
-.hero-subtitle {
-  font-size: 15px;
-  color: var(--text-secondary);
-  line-height: 1.55;
-}
-
-.feature-row-card {
-  padding: 16px 18px;
-}
-
-.feature-item {
+.intro-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 390px;
+  margin-bottom: 16px;
+  padding: 28px 24px 18px;
+  border: 1px solid var(--border-specular);
+  border-radius: var(--radius-squircle);
+  background:
+    radial-gradient(ellipse at 82% 45%, rgba(252,76,2,.08), transparent 46%),
+    var(--bg-glass-card);
+  box-shadow: var(--shadow-diffuse), var(--shadow-specular-inset);
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  flex-direction: column;
+  justify-content: space-between;
 }
-
-.feature-icon-wrap {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgba(252, 76, 2, 0.1);
-  color: var(--color-strava);
+.intro-copy { position: relative; z-index: 2; max-width: 560px; }
+.intro-hero .hero-eyebrow { margin-bottom: 10px; }
+.intro-hero .hero-title {
+  max-width: 520px;
+  margin: 0 0 10px;
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+}
+.intro-hero .hero-subtitle {
+  max-width: 390px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.intro-route-art {
+  position: relative;
+  height: 172px;
+  margin: 6px -24px 0;
+  overflow: hidden;
+  opacity: .96;
+  background-image:
+    linear-gradient(90deg, transparent 49.8%, var(--border-specular) 50%, transparent 50.2%),
+    linear-gradient(0deg, transparent 49.8%, var(--border-specular) 50%, transparent 50.2%);
+  background-size: 58px 58px;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 85%, transparent 100%);
+}
+.intro-route-art svg { width: 100%; height: 100%; display: block; }
+.intro-contour { fill: none; stroke: var(--text-tertiary); stroke-width: 1.2; opacity: .24; }
+.intro-route-shadow { fill: none; stroke: rgba(252,76,2,.15); stroke-width: 14; stroke-linecap: round; }
+.intro-route-line { fill: none; stroke: var(--color-strava); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.intro-route-point { fill: var(--bg-glass-card); stroke: var(--color-strava); stroke-width: 3; }
+.intro-route-point.finish { fill: var(--color-strava); }
+.intro-feature-strip {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-specular);
+}
+.intro-feature {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.feature-icon-wrap svg {
-  width: 20px;
-  height: 20px;
-}
-
-.feature-heading {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 2px;
-}
-
-.feature-body {
-  font-size: 13px;
+  gap: 8px;
+  min-width: 0;
   color: var(--text-secondary);
-  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 650;
 }
-
-.feature-divider {
-  height: 1px;
-  background: var(--border-subtle);
-  margin: 14px 0;
+.intro-feature svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--color-strava);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-
+#book-page-1 .page-content { padding-top: 8px; }
+#book-page-1 #startWizardBtn { margin-top: 2px; }
+@media (max-width: 480px) {
+  .intro-hero { min-height: 360px; padding: 24px 20px 16px; }
+  .intro-route-art { height: 150px; margin-left: -20px; margin-right: -20px; }
+  .intro-feature { gap: 6px; font-size: 11px; }
+}
+@media (min-width: 900px) {
+  .intro-hero { min-height: 430px; padding: 36px 34px 22px; }
+  .intro-route-art { height: 205px; margin-left: -34px; margin-right: -34px; }
+}
 /* ============================================================================
    FORMS & CUSTOM GLASS DROPDOWNS (APPLE STYLE)
    ============================================================================ */
