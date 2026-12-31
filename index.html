@@ -150,10 +150,7 @@
         <div class="glass-card" style="padding: 14px 16px;">
           <div class="form-label" style="margin-bottom: 8px;">Sumber rute</div>
           <div class="apple-segmented-control" id="routeSourceSegmented">
-            <button type="button" class="segmented-item active" data-source="PRESET" id="segRoutePresetBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Rute Populer</span>
-            </button>
+            
             <button type="button" class="segmented-item" data-source="IMPORT" id="segRouteImportBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span>Unggah GPX</span>
@@ -170,24 +167,8 @@
           <input type="hidden" id="routeSourceDropdown" value="PRESET" />
 
           <!-- SUB-VIEW 1: Preset Rute Populer -->
-          <div class="route-source-panel" id="panelSourcePreset" style="margin-top: 14px;">
-            <label class="form-label" for="popularRouteCategoryDropdown">Kategori aktivitas</label>
-            <div class="glass-select-wrap">
-              <select class="glass-select" id="popularRouteCategoryDropdown"></select>
-              <div class="select-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
-            </div>
-            <label class="form-label" for="popularRouteDropdown" style="margin-top:12px;">Rute populer Pulau Jawa</label>
-            <div class="glass-select-wrap">
-              <select class="glass-select" id="popularRouteDropdown"></select>
-              <div class="select-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
-            </div>
-            <div id="popularRouteDetails" class="route-aux-meta" style="margin-top:10px;" aria-live="polite"></div>
-            <button type="button" class="glass-btn-secondary" id="loadSelectedPresetBtn" style="margin-top:12px;width:100%;" disabled>
-              <span>Impor GPX untuk menggunakan rute</span>
-            </button>
-          </div>
-
-          <!-- SUB-VIEW 2: Upload GPX -->
+          <!-- Rute Populer temporarily hidden while GPX catalog is being prepared. -->
+                    <!-- SUB-VIEW 2: Upload GPX -->
           <div class="route-source-panel" id="panelSourceImport" style="display: none; margin-top: 14px;">
             <input type="file" id="gpxFileInput" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" />
             <div class="gpx-dropzone-apple" id="gpxDropzone">
@@ -1004,6 +985,6 @@
     <button id="langIdBtn"></button>
   </div>
 
-  <script src="app.js?v=20261231-coros-gpx"></script>
+  <script src="app.js?v=20261231-hide-popular-tab"></script>
 </body>
 </html>
