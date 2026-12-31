@@ -67,57 +67,37 @@
     <section class="book-page active" id="book-page-1" data-page="1">
       <div class="page-content">
 
-        <!-- Hero Card -->
-        <div class="glass-card hero-card">
-          <div class="hero-eyebrow">RUTE &amp; AKTIVITAS</div>
-          <h1 class="hero-title">Rute Nyata.<br>Performa Terukur.</h1>
-          <p class="hero-subtitle">Atur rute dan aktivitas, lalu ekspor FIT atau GPX.</p>
-        </div>
-
-        <!-- 3 Feature Glass Cards -->
-        <div class="glass-card feature-row-card">
-          <div class="feature-item">
-            <div class="feature-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
-                <line x1="8" y1="2" x2="8" y2="18"/>
-                <line x1="16" y1="6" x2="16" y2="22"/>
-              </svg>
-            </div>
-            <div class="feature-texts">
-              <div class="feature-heading">Pilih atau buat rute</div>
-              <div class="feature-body">Unggah GPX, gambar rute, atau pilih rute contoh.</div>
-            </div>
+        <!-- Introduction -->
+        <div class="intro-hero">
+          <div class="intro-copy">
+            <div class="hero-eyebrow">STRAVA KALCER</div>
+            <h1 class="hero-title">Rute sendiri.<br>Aktivitas terukur.</h1>
+            <p class="hero-subtitle">Buat rute, atur perangkat, ekspor aktivitas.</p>
           </div>
-
-          <div class="feature-divider"></div>
-
-          <div class="feature-item">
-            <div class="feature-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="7"/>
-                <polyline points="12 9 12 12 13.5 13.5"/>
-                <path d="M16.51 17.35l-.35 3.83a2 2 0 0 1-2 1.82H9.83a2 2 0 0 1-2-1.82l-.35-3.83m.01-10.7l.35-3.83A2 2 0 0 1 9.83 1h4.35a2 2 0 0 1 2 1.82l.35 3.83"/>
-              </svg>
-            </div>
-            <div class="feature-texts">
-              <div class="feature-heading">Pilih perangkat GPS</div>
-              <div class="feature-body">Garmin, COROS, Apple, dan lainnya.</div>
-            </div>
+          <div class="intro-route-art" aria-hidden="true">
+            <svg viewBox="0 0 640 300" role="presentation">
+              <path class="intro-contour contour-a" d="M-30 220 C65 140 89 270 175 194 S280 85 365 150 S500 260 675 105"/>
+              <path class="intro-contour contour-b" d="M-20 170 C70 90 130 220 205 152 S335 35 415 112 S545 210 675 72"/>
+              <path class="intro-contour contour-c" d="M-40 260 C55 185 100 300 196 222 S322 115 408 182 S540 285 680 145"/>
+              <path class="intro-contour contour-d" d="M-20 105 C75 35 132 160 220 94 S340 -5 440 75 S560 164 675 28"/>
+              <path class="intro-route-shadow" d="M-12 238 C78 208 112 115 202 148 S312 250 390 174 S500 44 652 92"/>
+              <path class="intro-route-line" d="M-12 238 C78 208 112 115 202 148 S312 250 390 174 S500 44 652 92"/>
+              <circle class="intro-route-point start" cx="202" cy="148" r="7"/>
+              <circle class="intro-route-point finish" cx="500" cy="44" r="7"/>
+            </svg>
           </div>
-
-          <div class="feature-divider"></div>
-
-          <div class="feature-item">
-            <div class="feature-icon-wrap">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                <polyline points="22 4 12 14.01 9 11.01"/>
-              </svg>
+          <div class="intro-feature-strip">
+            <div class="intro-feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20z"/><path d="M8.5 4v13.5M15.5 6.5V20"/></svg>
+              <span>Rute</span>
             </div>
-            <div class="feature-texts">
-              <div class="feature-heading">Ekspor aktivitas</div>
-              <div class="feature-body">Ekspor FIT atau GPX.</div>
+            <div class="intro-feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>
+              <span>Perangkat</span>
+            </div>
+            <div class="intro-feature">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 17v3h16v-3"/></svg>
+              <span>FIT / GPX</span>
             </div>
           </div>
         </div>
@@ -985,6 +965,6 @@
     <button id="langIdBtn"></button>
   </div>
 
-  <script src="app.js?v=20261231-empty-route-until-user-input"></script>
+  <script src="app.js?v=20261231-intro-refine"></script>
 </body>
 </html>
