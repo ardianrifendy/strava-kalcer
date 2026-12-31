@@ -1103,6 +1103,10 @@ function renderJavaPopularRouteCatalog() {
     loadButton.disabled = !selected.gpxPath;
     loadButton.innerHTML = selected.gpxPath ? "<span>Muat GPX ke peta</span>" : "<span>GPX belum tersedia untuk dimuat</span>";
   }
+  if (typeof CustomDropdownManager !== "undefined") {
+    CustomDropdownManager.refresh(categorySelect);
+    CustomDropdownManager.refresh(routeSelect);
+  }
 }
 
 async function loadCatalogGpx(route) {
