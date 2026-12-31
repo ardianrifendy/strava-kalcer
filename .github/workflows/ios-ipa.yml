@@ -1,0 +1,56 @@
+name: iOS IPA Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "ios/liquid-glass-adaptive-ui"
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build unsigned iOS IPA
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Resolve project scheme
+        run: xcodebuild -list -project ios/StravaKalcer.xcodeproj
+      - name: Archive iOS app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/StravaKalcer.xcodeproj \
+            -scheme StravaKalcer \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/StravaKalcer.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            archive
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/StravaKalcer.xcarchive/Products/Applications/StravaKalcer.app"
+          test -d "$APP_PATH"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          /usr/bin/zip -qry "$GITHUB_WORKSPACE/StravaKalcer-unsigned.ipa" Payload
+          test -s "$GITHUB_WORKSPACE/StravaKalcer-unsigned.ipa"
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StravaKalcer-unsigned-IPA
+          path: StravaKalcer-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

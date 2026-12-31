@@ -74,6 +74,8 @@ public struct MainContentView: View {
             }
             .navigationTitle(navTitleForScreen(viewModel.currentScreen))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 // TOMBOL KEMBALI (BACK BUTTON)
                 ToolbarItem(placement: .topBarLeading) {
@@ -135,7 +137,7 @@ public struct MainContentView: View {
                 ActivityHistorySheet(viewModel: viewModel)
             }
         }
-        .preferredColorScheme(isDark ? .dark : .light)
+        .preferredColorScheme(viewModel.appTheme.preferredColorScheme)
     }
     
     private func userInitials(_ name: String) -> String {
@@ -187,11 +189,11 @@ public struct HomeView: View {
                 
                 VStack(spacing: 6) {
                     Text("STRAVA KALCER")
-                        .font(.system(size: 26, weight: .black, design: .rounded))
+                        .font(.system(size: 26, weight: .bold, design: .default))
                         .tracking(1.2)
                         .foregroundStyle(StravaTheme.textPrimary(isDark))
                     
-                    Text("Physics-driven GPX to Garmin FIT Simulation Engine")
+                    Text("GPX Route & Activity Simulator • Simulasi Rute dan Aktivitas")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(StravaTheme.textSecondary(isDark))
                         .multilineTextAlignment(.center)
@@ -212,7 +214,7 @@ public struct HomeView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "pencil.and.outline")
                             .font(.system(size: 16, weight: .bold))
-                        Text("Buat Rute Sendiri (Route Studio)")
+                        Text("Buat Rute / Create Route")
                             .font(.system(size: 16, weight: .bold))
                     }
                     .frame(maxWidth: .infinity)
@@ -237,7 +239,7 @@ public struct HomeView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "square.and.arrow.down.fill")
                             .font(.system(size: 16, weight: .semibold))
-                        Text("Impor Berkas GPX")
+                        Text("Impor GPX / Import GPX")
                             .font(.system(size: 16, weight: .bold))
                     }
                     .frame(maxWidth: .infinity)
@@ -259,7 +261,7 @@ public struct HomeView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "map.fill")
                             .font(.system(size: 15, weight: .medium))
-                        Text("Gunakan Rute Berbukit (8.9 km)")
+                        Text("Rute Sampel / Sample Route (8.9 km)")
                             .font(.system(size: 15, weight: .semibold))
                     }
                     .frame(maxWidth: .infinity)
@@ -281,7 +283,7 @@ public struct HomeView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "book.pages.fill")
                             .font(.system(size: 14))
-                        Text("Panduan / Tutorial Penggunaan")
+                        Text("Panduan / User Guide")
                             .font(.system(size: 14, weight: .semibold))
                     }
                     .frame(maxWidth: .infinity)
@@ -2640,14 +2642,15 @@ public struct ThemeSettingsCard: View {
     
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("TEMA & TAMPILAN APLIKASI")
+            Text("TEMA & TAMPILAN / APPEARANCE")
                 .font(.system(size: 11, weight: .bold))
                 .tracking(1.0)
                 .foregroundStyle(StravaTheme.textSecondary(isDark))
             
-            Picker("Tema", selection: $viewModel.appTheme) {
-                Text("Dark Mode").tag(AppTheme.dark)
-                Text("Light Mode").tag(AppTheme.light)
+            Picker("Tema / Appearance", selection: $viewModel.appTheme) {
+                Text("Sistem / System").tag(AppTheme.system)
+                Text("Gelap / Dark").tag(AppTheme.dark)
+                Text("Terang / Light").tag(AppTheme.light)
             }
             .pickerStyle(.segmented)
             .sensoryFeedback(.selection, trigger: viewModel.appTheme)
@@ -2680,7 +2683,7 @@ public struct ProfileSettingsSheet: View {
                         viewModel.updateAthleteName(viewModel.settings.userProfile.name)
                         dismiss()
                     } label: {
-                        Text("Simpan Profil & Tutup")
+                        Text("Simpan Profil / Save Profile")
                             .font(.system(size: 16, weight: .bold))
                             .frame(maxWidth: .infinity)
                             .frame(height: 50)
