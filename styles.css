@@ -533,22 +533,6 @@ body {
   object-position: center;
   opacity: .9;
 }
-/* Wahoo wordmark: text-only, no app-icon frame. */
-.brand-wahoo-wordmark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 112px;
-  height: 28px;
-  color: var(--text-primary);
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -1.7px;
-  text-transform: lowercase;
-  white-space: nowrap;
-}
 #book-page-1 .page-content {
   width: min(100%, 720px);
   margin-inline: auto;
