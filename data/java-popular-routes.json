@@ -171,6 +171,25 @@
           "sourceRouteId": "499102",
           "gpxUrl": null,
           "status": "metadata_only"
+        },
+        {
+          "id": "coros-469631786532700160",
+          "name": "TARGET 1 (Outdoor Run · COROS)",
+          "region": "Jawa Timur (lokalitas administratif belum diverifikasi)",
+          "distanceKm": 8.62,
+          "elevationGainM": 16,
+          "terrain": "road",
+          "popularity": {
+            "sourceMetric": "coros_saved_route",
+            "value": null
+          },
+          "sourceUrl": "https://api.coros.com/coros/data/track/shareExport?id=469631786532700160",
+          "sourceName": "COROS Saved Routes",
+          "sourceRouteId": "469631786532700160",
+          "gpxUrl": "/data/gpx/coros/469631786532700160.gpx.gz",
+          "gpxPath": "/data/gpx/coros/469631786532700160.gpx.gz",
+          "status": "gpx_downloaded",
+          "notes": "Rute tersimpan dari COROS (Outdoor Run). GPX memiliki 1 segmen dan 373 titik. Batas koordinat lat/lon: -7.412649 to -7.393364 / 112.609326 to 112.632765. Jarak dan elevasi naik mengikuti ringkasan COROS. Akumulasi elevasi dari sampel mentah berbeda akibat noise altimetri; geometri tersedia, tetapi akses jalan dan keselamatan rute belum diaudit."
         }
       ]
     },
@@ -628,6 +647,44 @@
           "sourceRouteId": "2539562",
           "gpxUrl": null,
           "status": "metadata_only"
+        },
+        {
+          "id": "coros-469631928264523776",
+          "name": "TARGET 1 (Cycling · COROS)",
+          "region": "Jawa Timur (lokalitas administratif belum diverifikasi)",
+          "distanceKm": 28.89,
+          "elevationGainM": 27,
+          "terrain": "road",
+          "popularity": {
+            "sourceMetric": "coros_saved_route",
+            "value": null
+          },
+          "sourceUrl": "https://api.coros.com/coros/data/track/shareExport?id=469631928264523776",
+          "sourceName": "COROS Saved Routes",
+          "sourceRouteId": "469631928264523776",
+          "gpxUrl": "/data/gpx/coros/469631928264523776.gpx.gz",
+          "gpxPath": "/data/gpx/coros/469631928264523776.gpx.gz",
+          "status": "gpx_downloaded",
+          "notes": "Rute tersimpan dari COROS (Cycling). GPX memiliki 1 segmen dan 1017 titik. Batas koordinat lat/lon: -7.420643 to -7.370229 / 112.587385 to 112.674173. Jarak dan elevasi naik mengikuti ringkasan COROS. Akumulasi elevasi dari sampel mentah berbeda akibat noise altimetri; geometri tersedia, tetapi akses jalan dan keselamatan rute belum diaudit."
+        },
+        {
+          "id": "coros-469574778355941377",
+          "name": "Huawei Health activity (Cycling · COROS)",
+          "region": "Jawa Timur (lokalitas administratif belum diverifikasi)",
+          "distanceKm": 20.71,
+          "elevationGainM": 6,
+          "terrain": "road",
+          "popularity": {
+            "sourceMetric": "coros_saved_route",
+            "value": null
+          },
+          "sourceUrl": "https://api.coros.com/coros/data/track/shareExport?id=469574778355941377",
+          "sourceName": "COROS Saved Routes",
+          "sourceRouteId": "469574778355941377",
+          "gpxUrl": "/data/gpx/coros/469574778355941377.gpx.gz",
+          "gpxPath": "/data/gpx/coros/469574778355941377.gpx.gz",
+          "status": "gpx_downloaded",
+          "notes": "Rute tersimpan dari COROS (Cycling). GPX memiliki 1 segmen dan 371 titik. Batas koordinat lat/lon: -7.420650 to -7.389540 / 112.604460 to 112.674170. Jarak dan elevasi naik mengikuti ringkasan COROS. Akumulasi elevasi dari sampel mentah berbeda akibat noise altimetri; geometri tersedia, tetapi akses jalan dan keselamatan rute belum diaudit."
         }
       ]
     },
@@ -870,6 +927,12 @@
       "name": "RuteGPX - Ring Of Arjuno by Latber",
       "url": "https://rutegpx.com/gpx/ring-of-arjuno-by-latber-9e3014",
       "accessedAt": "2026-12-31"
+    },
+    {
+      "name": "COROS Saved Routes",
+      "url": "https://www.coros.com/",
+      "accessedAt": "2026-12-31",
+      "notes": "Three routes downloaded from the connected user's saved routes list. GPX files are stored gzip-compressed in data/gpx/coros/."
     }
   ]
 }
