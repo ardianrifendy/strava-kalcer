@@ -102,88 +102,70 @@ public struct HeartRateEngine {
     ) -> [Int] {
         let n = speedsMps.count
         if n == 0 { return [] }
-        var result = [Int](repeating: hrConfig.baseHr, count: n)
-        
-        // Active aerobic base HR (Zone 2 endurance) and resting heart rate
+
+        let restingHr = Double(hrConfig.restingHr)
         let activeBaseHr = Double(hrConfig.baseHr)
-        let restingHr = Double(min(68, max(52, hrConfig.baseHr - 68))) // ~65 bpm resting
-        let maxHr = Double(hrConfig.maxHr)
-        let hrSpan = max(20.0, maxHr - activeBaseHr)
-        
-        var currentHr = activeBaseHr
+        let maxHr = Double(max(hrConfig.maxHr, hrConfig.baseHr + 1))
+        let hrReserve = max(20.0, maxHr - restingHr)
+        let baseFraction = ((activeBaseHr - restingHr) / hrReserve).clamped(to: 0.25...0.78)
+
+        var currentHr = restingHr
         var cumulativeMovingSec = 0.0
-        
+        var result = [Int](repeating: Int(restingHr.rounded()), count: n)
+
         for i in 0..<n {
+            // The first FIT record represents the start line, before exercise response.
+            if i == 0 {
+                result[i] = Int(restingHr.rounded())
+                continue
+            }
+
             let dt = max(0.5, timeDeltasSec[i])
-            
-            // 1. Stopped / Auto-Pause (Red light, coffee stop, rest)
             if isStopped[i] {
-                // Smooth exponential recovery towards true resting heart rate (tau = 45s)
                 let alpha = 1.0 - exp(-dt / 45.0)
-                currentHr = currentHr + (restingHr - currentHr) * alpha
+                currentHr += (restingHr - currentHr) * alpha
                 result[i] = Int(currentHr.rounded().clamped(to: restingHr...maxHr))
                 continue
             }
-            
+
             cumulativeMovingSec += dt
-            let movingHours = cumulativeMovingSec / 3600.0
             let g = gradients[i]
-            
-            // 2. True Physiological Effort Fraction of Heart Rate Reserve:
-            // Flat (0%): ~45% of HR reserve (Zone 2 Endurance)
-            // Uphill (g > 0): climbs towards 95%-100% of HR reserve (Zone 4-5)
-            // Downhill (g < 0): drops towards recovery Zone 1 (120-130 bpm)
-            var targetFraction: Double
+            let targetFraction: Double
             if g > 0.5 {
                 let climbIntensity = min(1.0, g / 10.0)
-                targetFraction = 0.45 + 0.53 * pow(climbIntensity, 0.75)
+                targetFraction = baseFraction + (0.97 - baseFraction) * pow(climbIntensity, 0.75)
             } else if g < -1.5 {
                 let descentRelief = min(1.0, abs(g) / 8.0)
-                targetFraction = max(0.12, 0.45 - 0.33 * descentRelief)
+                targetFraction = max(0.12, baseFraction - 0.33 * descentRelief)
             } else {
-                targetFraction = 0.45
+                targetFraction = baseFraction
             }
-            
-            // 3. Cardiac Drift (Aerobic Decoupling & Fatigue Accumulation):
-            // Over long endurance rides (especially past 45m - 1.5h or >40km), fluid loss, glycogen depletion,
-            // and core body temperature rise cause heart rate to drift upward (+5 to +12 bpm)
-            let progress = (n > 1) ? Double(i) / Double(n - 1) : 0.0
+
+            let movingHours = cumulativeMovingSec / 3600.0
             let timeDrift = min(9.5, max(0.0, (movingHours - 0.6) * 2.6))
+            let progress = (n > 1) ? Double(i) / Double(n - 1) : 0.0
             let courseDrift = 3.5 * pow(progress, 0.9)
             let cardiacDrift = min(12.0, timeDrift + courseDrift)
-            
-            // 4. Biological micro-fluctuations (Respiratory Sinus Arrhythmia & pedal stroke oscillation)
-            // Prevents digital flatlining across kilometers of flat terrain
-            let biologicalWave = 1.6 * sin(Double(i) * 0.14) + 0.8 * cos(Double(i) * 0.31)
-            
-            let targetHr = (activeBaseHr + hrSpan * targetFraction + cardiacDrift + biologicalWave).clamped(to: restingHr...maxHr)
-            
-            // 5. Physiological Cardiac Lag (Differential Time Constants):
-            // - Post-pause cardiac ramp-up lag: When resuming after rest (currentHr < activeBaseHr - 5),
-            //   cardiovascular response takes 45-75 seconds to return to aerobic zones
-            // - Regular uphill acceleration: tau = 14.0s (realistic cardiac lag, not instant digital jump)
-            // - Recovery on descents: tau = 22.0s
+            let biologicalWave = 1.2 * sin(Double(i) * 0.14) + 0.5 * cos(Double(i) * 0.31)
+
+            let targetHr = (restingHr + hrReserve * targetFraction + cardiacDrift + biologicalWave)
+                .clamped(to: restingHr...maxHr)
+
             let tau: Double
             if targetHr >= currentHr {
-                if currentHr < activeBaseHr - 5.0 {
-                    tau = 45.0 // Smooth gradual ramp from rest
-                } else {
-                    tau = 14.0 // Natural cardiovascular rise on effort
-                }
+                tau = currentHr <= restingHr + 5.0 ? 45.0 : 14.0
             } else {
-                tau = 22.0 // Smooth parasympathetic cardiac deceleration
+                tau = 22.0
             }
-            
+
             let alpha = 1.0 - exp(-dt / tau)
-            currentHr = currentHr + (targetHr - currentHr) * alpha
-            
+            currentHr += (targetHr - currentHr) * alpha
             result[i] = Int(currentHr.rounded().clamped(to: restingHr...maxHr))
         }
-        
+
         return result
     }
 }
-
 public struct CadenceEngine {
     public static func simulateCadenceSeries(
         speedsMps: [Double],
